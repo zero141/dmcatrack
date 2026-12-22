@@ -1,53 +1,150 @@
 import { API, ask, cell, esc, track, isUrl, cleanUrl } from './core.js';
-const $ = i => document.getElementById(i), f = $('f'), tool = f.dataset.tool;
-let woken = false;
-f.addEventListener('focusin', () => { if (!woken) { woken = true; fetch(API + '/up', { mode: 'no-cors' }).catch(() => {}) } });
-const E = { limit: 'Too many checks. Try again in a minute.', offline: 'The checking server did not respond. Try again a little later.' };
-const bad = m => $('res').innerHTML = `<p class="bad" role="alert"><strong>${esc(m)}</strong></p>`;
-const facts = a => `<dl class="facts">${a.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`;
-const card = (h, cls, body, c) => $('res').innerHTML = `<section class="card"><h2 class="${cls}">${h}</h2><p class="mut sm brk">${esc(c.final || c.url)}</p>${c.moved ? '<p class="sm">The address you entered redirects to this page.</p>' : ''}${body}</section>`;
-const marks = (l, c) => (l.rel.match(/\b(nofollow|sponsored|ugc)\b/g) || []).concat(c.pageNofollow && !/\bnofollow\b/.test(l.rel) ? ['nofollow (whole page)'] : []);
-const same = (a, b) => { try { const k = x => { const u = new URL(x); return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '') + u.search }; return k(a) === k(b) } catch { return true } };
 
+const $ = id => document.getElementById(id);
+const f = $('f'), tool = f.dataset.tool, input = $('u'), res = $('res');
+const errors = {
+  limit: 'Too many checks. Try again in a minute.',
+  offline: 'The checking server did not respond. Try again a little later.',
+};
+let woken = false;
+f.addEventListener('focusin', () => {
+  if (woken) return;
+  woken = true;
+  fetch(API + '/up', { mode: 'no-cors' }).catch(() => {});
+});
+
+function bad(message) {
+  res.innerHTML = `<p class="bad" role="alert" id="tool-error"><strong>${esc(message)}</strong></p>`;
+}
+function invalid() {
+  bad('Enter a public page address, for example blog.example/post.');
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-errormessage', 'tool-error');
+  input.focus();
+}
+input.addEventListener('input', () => {
+  if (input.hasAttribute('aria-invalid')) {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+    res.replaceChildren();
+  }
+});
+
+const facts = pairs => `<dl class="facts">${pairs.map(([key, value]) =>
+  `<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+function card(title, cls, body, c) {
+  res.innerHTML = `<section class="card" aria-labelledby="result-title">
+    <h2 id="result-title" class="${cls}" tabindex="-1">${esc(title)}</h2>
+    <p class="mut sm brk">${esc(c.final || c.url)}</p>
+    ${c.moved ? '<p class="sm">The address you entered redirects to this page.</p>' : ''}
+    ${body}</section>`;
+}
+
+function differentCanonical(c) {
+  if (!c.canonical) return false;
+  try {
+    const current = new URL(c.final || c.url);
+    const canonical = new URL(c.canonical, current);
+    current.hash = canonical.hash = '';
+    return current.href !== canonical.href;
+  } catch { return false }
+}
 function noindex(c) {
-  const r = c.rules || { meta: [], header: [] }, other = c.canonical && !same(c.canonical, c.final);
-  card(c.noindex ? 'Noindex found: the page is closed from Google' : 'No noindex found', c.noindex ? 'bad' : 'good',
-    facts([['Meta robots tag', r.meta.join(' | ') || 'none'], ['X-Robots-Tag header', r.header.join(' | ') || 'none'], ['Canonical', c.canonical || 'none']])
-    + (other ? '<p>The canonical address is different from this page, so Google may show that address instead.</p>' : '')
-    + (c.noindex ? '' : '<p class="mut sm">The page does not block indexing with these two rules. Whether it is in Google is a separate question.</p>'), c);
+  const { meta = [], header = [] } = c.rules || {};
+  const note = c.noindex
+    ? 'A noindex directive asks crawlers to exclude this page. The check cannot tell you whether the page has already disappeared from search.'
+    : 'We found no noindex rule in these sources. Google may still choose not to index the page.';
+  card(c.noindex ? 'Noindex found' : 'Noindex directive not found', c.noindex ? 'bad' : 'good',
+    facts([['Meta robots tag', meta.join(' | ') || 'Not found'], ['X-Robots-Tag header', header.join(' | ') || 'Not found'], ['Canonical', c.canonical || 'Not specified']])
+    + `<p>${note}</p>`
+    + (c.incomplete ? '<p>The response may be incomplete. Check the source and response headers in a browser.</p>' : '')
+    + (differentCanonical(c) ? '<p>The canonical URL differs from the page we checked. Google may show that address instead.</p>' : '')
+    + '<a href="#results">How to read this result</a>', c);
+}
+
+function marks(link, c) {
+  const values = (link.rel || '').toLowerCase().split(/\s+/).filter(token => ['nofollow', 'sponsored', 'ugc'].includes(token));
+  if (c.pageNofollow && !values.includes('nofollow')) values.push('nofollow (whole page)');
+  return values;
 }
 function list(c) {
-  const all = c.out.map(x => ({ ...x, m: marks(x, c) })), no = all.filter(x => x.m.length), hosts = new Set(all.map(x => x.host)).size;
+  const all = c.out.map(x => ({ ...x, m: marks(x, c) }));
+  const groups = { all, do: all.filter(x => !x.m.length), no: all.filter(x => x.m.length) };
+  const hosts = new Set(all.map(x => x.host)).size;
+  const title = all.length
+    ? `${all.length} external ${all.length === 1 ? 'link' : 'links'} to ${hosts} ${hosts === 1 ? 'domain' : 'domains'}`
+    : 'No external links found';
   let show = 'all', n = 100;
-  const pick = () => show === 'no' ? no : show === 'do' ? all.filter(x => !x.m.length) : all;
   const draw = () => {
-    const a = pick();
-    card(all.length ? `${all.length} external ${all.length === 1 ? 'link' : 'links'} to ${hosts} ${hosts === 1 ? 'domain' : 'domains'}` : 'No external links found', '',
-      (c.pageNofollow ? '<p class="bad"><strong>The whole page is nofollow: one rule applies to every link on it.</strong></p>' : '')
-      + (c.incomplete ? '<p>This page is very large or is built by a script, so the list may be incomplete.</p>' : '')
-      + (all.length ? `<div class="fl">${[['all', 'All', all.length], ['do', 'Dofollow', all.length - no.length], ['no', 'Nofollow, sponsored, ugc', no.length]].map(([k, t, q]) => `<button type="button" data-s="${k}" aria-pressed="${show === k}">${t} ${q}</button>`).join('')}</div>
-      <ul class="links">${a.slice(0, n).map(x => `<li><span>${esc(x.href)}<br><small>${esc(x.anchor || 'no text (often a picture)')}</small></span><strong class="${x.m.length ? 'bad' : 'good'}">${esc(x.m.join(', ') || 'dofollow')}</strong></li>`).join('') || '<li>Nothing here.</li>'}</ul>
-      <div class="row">${a.length > n ? `<button type="button" data-more>Show ${Math.min(100, a.length - n)} more</button>` : ''}<button type="button" data-copy>Copy the list</button><span class="mut sm" role="status" id="cd"></span></div>` : ''), c);
+    const items = groups[show];
+    const filters = [['all', 'All'], ['do', 'Dofollow'], ['no', 'Nofollow, sponsored, UGC']].map(([key, label]) =>
+      `<button type="button" data-s="${key}" aria-pressed="${show === key}">${label} ${groups[key].length}</button>`).join('');
+    const rows = items.slice(0, n).map(x => `<li><span>${esc(x.href)}<br><small>${esc(x.anchor || 'No anchor text')}</small></span>
+      <strong>${esc(x.m.join(', ') || 'dofollow')}</strong></li>`).join('');
+    card(title, '',
+      (c.pageNofollow ? '<p><strong>A page-wide nofollow rule applies to every link.</strong></p>' : '')
+      + (c.incomplete ? '<p>The page is very large or relies on scripts, so this list may be incomplete.</p>' : '')
+      + (all.length ? `<div class="fl" role="group" aria-label="Filter links by type">${filters}</div>
+        <ul class="links">${rows || '<li>No links match this filter.</li>'}</ul>
+        <div class="row">
+          ${items.length > n ? `<button type="button" data-more>Show ${Math.min(100, items.length - n)} more</button>` : ''}
+          <button type="button" data-copy ${items.length ? '' : 'disabled'}>Copy the list</button>
+          <span class="mut sm" role="status" id="cd"></span>
+        </div>` : '<p>No outbound links appeared in the HTML we received. Links added by scripts may still appear in your browser.</p>'), c);
   };
-  $('res').onclick = async e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.s) { show = b.dataset.s; n = 100; draw(); $('res').querySelector(`[data-s=${show}]`).focus() }
-    else if ('more' in b.dataset) { n += 100; draw() }
-    else { try { await navigator.clipboard.writeText(['URL\tDomain\tAnchor\tType', ...pick().map(x => [x.href, x.host, x.anchor, x.m.join(', ') || 'dofollow'].map(cell).join('\t'))].join('\n')); $('cd').textContent = 'Copied. Paste it into a spreadsheet.'; track('tool_copy', { tool }) } catch { $('cd').textContent = 'The browser did not allow copying.' } }
+  res.onclick = async e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    if (button.dataset.s) {
+      show = button.dataset.s;
+      n = 100;
+      draw();
+      res.querySelector('[aria-pressed=true]').focus();
+    } else if ('more' in button.dataset) {
+      const firstNew = n;
+      n += 100;
+      draw();
+      const next = res.querySelector('.links').children[firstNew];
+      next.tabIndex = -1;
+      next.focus();
+    } else if ('copy' in button.dataset) {
+      const status = $('cd');
+      try {
+        const rows = groups[show].map(x => [x.href, x.host, x.anchor, x.m.join(', ') || 'dofollow'].map(cell).join('\t'));
+        await navigator.clipboard.writeText(['URL\tDomain\tAnchor\tType', ...rows].join('\n'));
+        status.textContent = 'Copied. Paste it into a spreadsheet.';
+        track('tool_copy', { tool });
+      } catch { status.textContent = 'The browser did not allow copying.' }
+    }
   };
   draw();
 }
+
 f.onsubmit = async e => {
-  e.preventDefault(); const url = $('u').value.trim(); $('res').onclick = null;
-  if (!isUrl(url)) { bad('Enter a public page address, for example blog.com/post'); return $('u').focus() }
-  $('go').disabled = true; $('res').innerHTML = '<p class="mut" style="margin-top:16px">Opening the page. Usually a few seconds; the first check after a quiet period can take up to a minute.</p>'; track('tool_run', { tool });
+  e.preventDefault();
+  if ($('go').disabled) return;
+  const url = input.value.trim();
+  res.onclick = null;
+  $('tool-status').textContent = '';
+  if (!isUrl(url)) return invalid();
+  $('go').disabled = true;
+  res.innerHTML = '<p class="mut" role="status">Checking the page… The first check after a quiet period can take up to a minute.</p>';
+  track('tool_run', { tool });
   try {
     const c = await ask(url.includes('://') ? url : cleanUrl(url), '');
     track('tool_done', { tool, state: c.state });
-    if (c.state === 'bad_url') bad('Enter a public page address, for example blog.com/post');
-    else if (c.state === 'gone') card('The page is gone', 'bad', `<p>The server answered with code ${esc(c.status)}.</p>`, c);
-    else if (c.state === 'blocked') card('Could not check', '', '<p>The site did not let our bot read the page, or it is not a web page. This says nothing about its links or indexing: open it yourself.</p>', c);
-    else tool === 'noindex' ? noindex(c) : list(c);
-  } catch (x) { bad(E[x.message] || E.offline) }
-  $('go').disabled = false;
+    if (c.state === 'bad_url') invalid();
+    else if (c.state === 'gone') card('Page unavailable', 'bad', `<p>The server returned HTTP ${esc(c.status)}. Confirm the address and try again before concluding that the page was removed.</p>`, c);
+    else if (c.state === 'blocked') card('Could not check this page', '', '<p>The site blocked the request or returned a non-HTML response. Open the page in a browser to verify it.</p>', c);
+    else if (tool === 'noindex') noindex(c);
+    else list(c);
+
+    // Announce a short summary without reading an entire results list on each filter change.
+    const heading = $('result-title');
+    if (heading) {
+      if (document.activeElement === document.body || f.contains(document.activeElement)) heading.focus();
+      else $('tool-status').textContent = heading.textContent;
+    }
+  } catch (x) { bad(errors[x.message] || errors.offline) }
+  finally { $('go').disabled = false }
 };

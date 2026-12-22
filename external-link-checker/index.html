@@ -1,64 +1,201 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>External Link Checker: list all outbound links | DMCATrack</title>
-<meta name="description" content="Free external link checker. Paste a page address to list every outbound link with its domain, anchor text and dofollow or nofollow status. Copy the list.">
+<title>Free External Link Checker – URLs, Anchors &amp; Rel | DMCATrack</title>
+<meta name="description" content="List outbound links found in a page’s HTML, with destination URLs, anchor text and link attributes. Filter results and copy them to a spreadsheet.">
 <link rel="canonical" href="https://dmcatrack.com/external-link-checker/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="DMCATrack"><meta property="og:title" content="External Link Checker: list all outbound links | DMCATrack"><meta property="og:description" content="Free external link checker. Paste a page address to list every outbound link with its domain, anchor text and dofollow or nofollow status. Copy the list."><meta property="og:url" content="https://dmcatrack.com/external-link-checker/"><meta property="og:image" content="https://dmcatrack.com/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="DMCATrack"><meta property="og:title" content="Free External Link Checker – URLs, Anchors &amp; Rel | DMCATrack"><meta property="og:description" content="List outbound links found in a page’s HTML, with destination URLs, anchor text and link attributes. Filter results and copy them to a spreadsheet."><meta property="og:url" content="https://dmcatrack.com/external-link-checker/"><meta property="og:image" content="https://dmcatrack.com/assets/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(/assets/manrope-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(/assets/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light;--bg:light-dark(#fff,#0f1317);--ink:light-dark(#101418,#f1f3f5);--mut:light-dark(#56616d,#a3aeba);--line:light-dark(#d9dee3,#2d353e);--zone:light-dark(#f4f5f7,#171c22);--key:#ffd84a;--on-key:#101418;--mark:light-dark(#ffe88a,#5c4a00);--bad:light-dark(#b9201a,#ff8a82);--badbg:light-dark(#fdeceb,#3a1c1a);--good:light-dark(#17693a,#6fd39a)}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance;letter-spacing:-.02em}h2{font-size:clamp(27px,3.6vw,40px)}h3{font-size:19px;letter-spacing:0;line-height:1.3}
-p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}ul,ol{margin:0;padding:0;list-style:none}[hidden]{display:none!important}
-.mut{color:var(--mut)}.sm{font-size:14px}.bad{color:var(--bad)}.good{color:var(--good)}.brk{overflow-wrap:anywhere}.num{font-variant-numeric:tabular-nums}
-.wrap{padding-inline:max(16px,calc((100% - 1200px)/2))}.band{padding-block:clamp(48px,7vw,96px)}.zone{background:var(--zone)}
-button,.btn,input,select,textarea{font:inherit;color:inherit;border-radius:8px}
-button,.btn{min-height:44px;padding:9px 18px;border:1px solid var(--ink);background:none;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
-button:hover,.btn:hover{background:var(--zone)}.pri,.pri:hover{background:var(--ink);color:var(--bg)}.pri:hover{opacity:.88}button:disabled{opacity:.5;cursor:default}
-.plain{border-color:transparent;padding-inline:10px}
-input,select,textarea{font-size:16px;min-height:46px;padding:9px 12px;border:1px solid light-dark(#8d98a4,#56616d);background:var(--bg);width:100%}textarea{line-height:1.5;resize:vertical}
-label{font-weight:600;font-size:14px;display:grid;gap:6px}:focus-visible{outline:3px solid var(--key);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stack{display:grid;gap:16px;align-content:start}
-mark{background:var(--mark);color:inherit;padding:1px 5px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px;padding-block:10px;border-bottom:1px solid var(--line)}
-.logo{font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none;min-height:44px;display:flex;align-items:center}.logo span{background:var(--key);color:var(--on-key);padding:0 5px;margin-left:2px;border-radius:4px}
-.top nav{display:flex;gap:20px;flex:1}.top nav a{color:var(--mut);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;white-space:nowrap}.top nav a:hover,.top nav a[aria-current]{color:var(--ink)}.top nav a[aria-current]{box-shadow:inset 0 -3px var(--ink)}
-.lang{width:auto;border-color:var(--line);min-height:44px;font-weight:600}
-@media(max-width:760px){.top{column-gap:8px}.top nav{order:3;flex-basis:100%;overflow-x:auto}.top nav.sec{display:none}.top .sp{flex:1}.top .btn,.top button{padding-inline:12px}.lang{width:58px;padding-inline:8px 0}.logo{font-size:19px}.wide{display:none}}
-footer{border-top:1px solid var(--line);padding-block:28px}footer a{min-height:44px;display:inline-flex;align-items:center}
-dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(640px,calc(100% - 24px));padding:24px;max-height:92vh;overflow:auto}dialog::backdrop{background:#0009}
-.links{font-size:14px}.links li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.links small{color:var(--mut);font-size:13px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{
+  color-scheme:light;
+  --bg:light-dark(#fff,#131618);--ink:light-dark(#181a1c,#f9f9f6);
+  --mut:light-dark(#555b62,#b3bbc3);--line:light-dark(#dedfdb,#383e43);
+  --field:light-dark(#858a8f,#808990);--zone:light-dark(#f7f7f4,#1c2023);
+  --key:#ffd84a;--on-key:#181a1c;--mark:light-dark(#ffec9f,#594603);
+  --bad:light-dark(#aa2922,#ffaaa1);--badbg:light-dark(#ffebe7,#432423);
+  --good:light-dark(#11653e,#86e5b2);--goodbg:light-dark(#e3f6ea,#173628);
+  --radius:16px;--shadow:0 16px 40px -18px #14171627,0 3px 8px #14171606;
+  --soft-shadow:0 3px 9px -4px #15171412,0 1px 2px #15171406;
+  --ring:light-dark(#2857c1,#9ebfff)
+}
+:root[data-theme=dark]{color-scheme:dark;--shadow:0 12px 38px #0003;--soft-shadow:0 3px 9px #0002}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;letter-spacing:-.008em}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance;letter-spacing:-.038em}
+h2{font-size:clamp(29px,3.5vw,44px)}h3{font-size:19px;letter-spacing:-.018em;line-height:1.3}
+p{margin:0;max-width:66ch;text-wrap:pretty}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+ul,ol{margin:0;padding:0;list-style:none}
+[hidden]{display:none!important}
+.mut{color:var(--mut)}.sm{font-size:14px}.bad{color:var(--bad)}.good{color:var(--good)}
+.brk{overflow-wrap:anywhere}.num{font-variant-numeric:tabular-nums}
+.wrap{padding-inline:max(clamp(16px,4.2vw,64px),calc((100% - 1200px)/2))}
+.band{padding-block:clamp(52px,6.8vw,96px)}.zone{background:var(--zone)}
+button,.btn,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit;border-radius:10px}
+button,.btn{min-height:44px;max-width:100%;padding:10px 17px;border:1px solid var(--field);background:none;font-size:15px;font-weight:750;line-height:1.4;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:hover,.btn:hover{background:var(--zone);border-color:var(--ink)}
+.pri,.pri:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:hover{background:light-dark(#333638,#e2e4e5);box-shadow:0 4px 10px #1317101c}
+button:disabled{opacity:.55;cursor:default;box-shadow:none}
+.plain,.plain:hover{border-color:transparent;padding-inline:10px}
+input,select,textarea{font-size:16px;font-weight:500;min-height:46px;padding:10px 13px;border:1px solid var(--field);background:var(--bg);width:100%}
+select{cursor:pointer;appearance:none;padding-right:34px;
+  background-image:linear-gradient(45deg,transparent 45%,currentColor 45% 60%,transparent 60%),linear-gradient(-45deg,transparent 45%,currentColor 45% 60%,transparent 60%);
+  background-size:6px 6px;background-position:right 18px center,right 13px center;background-repeat:no-repeat}
+@media(forced-colors:active){select{appearance:auto;background-image:none}}textarea{line-height:1.55;resize:vertical}::placeholder{color:var(--mut);opacity:1;font-weight:450}
+input:hover,select:hover,textarea:hover{border-color:var(--ink)}
+label{font-weight:700;font-size:14px;display:grid;gap:6px}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+:is(input,textarea,select):focus{border-color:var(--ink);outline:2px solid var(--ring);outline-offset:2px}
+:is(input,textarea)[aria-invalid=true]{border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:16px;align-content:start}
+mark{background:var(--mark);color:inherit;padding:1px 5px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px clamp(12px,1.7vw,24px);padding-block:14px;border-bottom:1px solid var(--line);font-size:15px}
+.logo{font-weight:800;font-size:23px;letter-spacing:-.055em;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;line-height:1.44;white-space:nowrap}
+.logo span{background:var(--key);color:var(--on-key);padding:0 6px;margin-left:3px;border-radius:5px;letter-spacing:-.05em}
+.top nav{display:flex;gap:clamp(14px,2vw,30px);flex:1}
+.top nav a{color:var(--mut);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.top nav a:hover,.top nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -3px var(--key)}
+.lang{width:auto;min-height:44px;border:1px solid transparent;font-weight:700;font-size:14px;background-color:transparent;padding:8px 31px 8px 9px;field-sizing:content}
+.lang:hover{border-color:var(--line);background-color:var(--zone)}
+@media(max-width:760px){
+  .top{column-gap:8px;padding-block:10px}.top nav{order:3;flex-basis:100%;flex-wrap:wrap}
+  .top nav.sec{display:none}.top .sp{flex:1}.top .btn,.top button{padding-inline:11px}
+  .lang{width:58px;padding-inline:6px 22px;background-position:right 12px center,right 7px center}.logo{font-size:20px}.wide{display:none}
+}
+body>footer{border-top:1px solid var(--line);padding-block:28px;font-size:14px}
+body>footer a{min-height:44px;display:inline-flex;align-items:center}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);width:min(600px,calc(100% - 28px));padding:clamp(18px,4vw,32px);max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:0 24px 100px #0004}
+dialog::backdrop{background:#11141799}
+.links{font-size:14px}.links li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:2px 14px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.links small{color:var(--mut);font-size:13px}
 #add{gap:.28em}
-#theme{display:block;margin:0 auto 24px;color:var(--mut);font-size:14px}
+#theme{display:flex;margin:0 auto 24px;color:var(--mut);font-size:14px}
+#theme::before{content:"";width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%);box-sizing:border-box}
+@media(prefers-reduced-motion:no-preference){
+  :is(button,.btn,input,select,textarea,a,summary){transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+  :is(.btn,button):active:not(:disabled){transform:translateY(1px)}
+  dialog[open]{animation:dialog-in .18s ease-out}
+  @keyframes dialog-in{from{opacity:0;transform:translateY(6px)}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>(()=>{const r=document.documentElement,k='dmcatrack-theme',W={en:['Dark theme','Light theme'],uk:['Темна тема','Світла тема'],ru:['Тёмная тема','Светлая тема']};try{if(localStorage.getItem(k)==='dark')r.dataset.theme='dark'}catch{}addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button'),t=()=>{b.textContent=(W[r.lang]||W.en)[+(r.dataset.theme==='dark')]};b.type='button';b.id='theme';b.className='plain';b.onclick=()=>{const d=r.dataset.theme!=='dark';d?r.dataset.theme='dark':delete r.dataset.theme;try{d?localStorage.setItem(k,'dark'):localStorage.removeItem(k)}catch{}t()};new MutationObserver(t).observe(r,{attributeFilter:['lang']});t();document.body.append(b)})})()</script>
+<script>addEventListener('DOMContentLoaded',()=>{
+ const el=document.getElementById('lang');if(!el)return;
+ const small=matchMedia('(max-width: 760px)'), opts=Array.from(el.options,o=>[o,o.textContent]);
+ const fit=()=>opts.forEach(([o,name])=>{o.setAttribute('aria-label',name);o.textContent=small.matches?name.slice(0,2):name});
+ fit();small.addEventListener('change',fit)
+})</script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0PYMB2RCR5');addEventListener('load',()=>setTimeout(()=>{const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-0PYMB2RCR5';s.async=true;document.head.append(s)},1500))</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"External link checker","url":"https://dmcatrack.com/external-link-checker/","description":"Free external link checker. Paste a page address to list every outbound link with its domain, anchor text and dofollow or nofollow status. Copy the list.","inLanguage":"en","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://dmcatrack.com/#site","name":"DMCATrack","url":"https://dmcatrack.com/","inLanguage":["en","uk","ru"]},{"@type":"WebPage","@id":"https://dmcatrack.com/external-link-checker/#page","url":"https://dmcatrack.com/external-link-checker/","name":"Free External Link Checker – URLs, Anchors & Rel | DMCATrack","description":"List outbound links found in a page’s HTML, with destination URLs, anchor text and link attributes. Filter results and copy them to a spreadsheet.","inLanguage":"en","isPartOf":{"@id":"https://dmcatrack.com/#site"},"breadcrumb":{"@id":"https://dmcatrack.com/external-link-checker/#breadcrumbs"},"mainEntity":{"@id":"https://dmcatrack.com/external-link-checker/#app"}},{"@type":"BreadcrumbList","@id":"https://dmcatrack.com/external-link-checker/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"DMCATrack","item":"https://dmcatrack.com/"},{"@type":"ListItem","position":2,"name":"External link checker","item":"https://dmcatrack.com/external-link-checker/"}]},{"@type":"WebApplication","@id":"https://dmcatrack.com/external-link-checker/#app","name":"External link checker","url":"https://dmcatrack.com/external-link-checker/","description":"List outbound links found in a page’s HTML, with destination URLs, anchor text and link attributes. Filter results and copy them to a spreadsheet.","inLanguage":"en","applicationCategory":"BusinessApplication","operatingSystem":"Any","isPartOf":{"@id":"https://dmcatrack.com/#site"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <style>
-main{max-width:820px;margin-inline:auto;padding:clamp(32px,5vw,64px) 16px 72px}main h1{font-size:clamp(34px,5.4vw,54px);letter-spacing:-.03em}main h2{font-size:clamp(22px,3vw,28px);margin-top:44px}main h3{margin-top:22px}main p,main ul,main ol,main table{margin-top:12px}.lead{font-size:18px;margin:16px 0 24px!important}
-main ul.t,main ol.t{padding-left:22px;list-style:disc;display:grid;gap:8px;max-width:66ch}main ol.t{list-style:decimal}
-.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}.tf .pri{min-height:46px}@media(max-width:560px){.tf{grid-template-columns:minmax(0,1fr)}}
-.card{border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:12px;margin-top:20px}.card p,.card ul{margin:0}.card h2{margin:0;font-size:24px}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:0}.facts dt{font-size:13px;color:var(--mut)}.facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.fl{display:flex;flex-wrap:wrap;gap:8px}.fl button{border-color:var(--line);font-weight:600}.fl [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-code{background:var(--zone);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere;font-size:.92em}textarea{margin-top:12px}
-.cta{background:var(--key);color:var(--on-key);border-radius:14px;padding:24px;margin-top:52px;display:grid;gap:14px}.cta h2,.cta p{margin:0}.cta .btn{background:var(--on-key);color:#fff;border-color:var(--on-key)}
-footer .row a{margin-right:18px}
+.resource{--gutter:clamp(16px,4vw,48px);--reading:1096px;overflow-wrap:anywhere}
+.resource .inner{width:min(calc(100% - 2 * var(--gutter)),var(--reading));margin-inline:auto}
+.resource .intro{background:var(--zone);border-bottom:1px solid var(--line);padding:22px 0 clamp(36px,5vw,68px)}
+.crumb{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;color:var(--mut)}
+.crumb a{flex:none;text-decoration:none;padding-block:6px}.crumb a:hover{text-decoration:underline}.crumb span{text-wrap:balance}.crumb svg,.type svg,.example svg{flex:none}
+.mast{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(295px,1fr);gap:clamp(24px,6vw,82px);align-items:center;margin-top:clamp(26px,3.5vw,48px)}
+.type{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.type svg{background:var(--key);color:var(--on-key);padding:6px;border-radius:9px}
+.resource h1{font-size:clamp(34px,4.7vw,57px);line-height:1.06;letter-spacing:-.047em;margin:16px 0}
+.resource .lead{font-size:clamp(17px,1.5vw,19px);color:var(--mut);max-width:52ch}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:26px}
+.tf input{font-weight:500}.tf .pri,.tf input{min-height:50px}.tf+p{margin-top:10px;font-size:13px}
+.jump{margin-top:24px}
+.example{position:relative;isolation:isolate;margin:0;padding:clamp(18px,2.2vw,28px);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 5px 0 var(--key),var(--shadow)}
+.example figcaption{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px;font-weight:700}
+.example .domain{display:block;font-size:clamp(16px,1.45vw,19px);letter-spacing:-.025em;margin:9px 0 18px}
+.example dl{margin:0;font-size:14px}.example dl>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding-block:11px;border-top:1px solid var(--line)}
+.example dl>div:last-child{padding-bottom:0}.example dt{color:var(--mut)}.example dd{margin:0;font-weight:750}
+#res:not(:empty){margin-top:24px}.tool-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#res .card{display:grid;gap:15px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,2vw,24px);box-shadow:var(--soft-shadow)}
+#res h2{font-size:clamp(22px,2.5vw,27px)}#res .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;margin:0}
+#res .facts div{background:var(--zone);border-radius:10px;padding:12px}#res dt{font-size:13px;color:var(--mut)}#res dd{margin:4px 0 0;font-weight:700}
+.fl{display:flex;flex-wrap:wrap;gap:6px}.fl button{border-color:var(--line);padding:8px 12px;font-size:14px}.fl [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#res .links li{grid-template-columns:minmax(0,1fr) fit-content(39%);padding-block:12px;gap:10px}#res li strong{text-align:right}
+.reading{display:grid;grid-template-columns:minmax(175px,238px) minmax(0,1fr);gap:clamp(32px,7vw,92px);align-items:start;padding:clamp(40px,5.6vw,72px) 0}
+.contents{position:sticky;top:24px}.contents strong{display:block;margin-bottom:12px}
+.contents ol{counter-reset:chapters}.contents li{counter-increment:chapters;border-top:1px solid var(--line)}
+.contents a{display:flex;gap:12px;align-items:baseline;font-size:14px;font-weight:650;padding:12px 0;text-decoration:none}
+.contents a::before{content:counter(chapters,decimal-leading-zero);font-variant-numeric:tabular-nums;font-size:12px;color:var(--mut)}
+.contents a:hover{text-decoration:underline;text-decoration-color:var(--key);text-decoration-thickness:3px}
+.copy section+section{border-top:1px solid var(--line);padding-top:clamp(26px,3.4vw,42px);margin-top:clamp(26px,3.4vw,42px)}
+.copy h2,.cta h2{font-size:clamp(24px,2.6vw,31px);letter-spacing:-.035em;line-height:1.17}
+.copy h3{margin-top:24px}.copy p,.copy ul,.copy ol{margin-top:14px;max-width:68ch}
+.copy ul,.copy ol{padding-left:22px;list-style:disc;display:grid;gap:10px}.copy ol{list-style:decimal}
+.copy li{padding-left:3px}.copy li::marker{font-weight:800}.copy a:not(.btn){font-weight:700}
+.copy code{background:var(--zone);border:1px solid var(--line);padding:1px 4px;border-radius:5px;overflow-wrap:anywhere;font-size:.9em}
+.email{display:grid;gap:14px;background:var(--zone);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(14px,2vw,22px);margin-top:18px}
+.email label{font-size:16px;font-weight:750}.email textarea{line-height:1.6;min-height:350px;field-sizing:content;max-height:68vh;padding:14px;font-weight:450}
+.cta{--ring:var(--on-key);background:var(--key);color:var(--on-key);border-radius:var(--radius);padding:clamp(20px,3vw,34px);margin-top:clamp(36px,5vw,62px)}
+.cta p{margin:12px 0 20px}.cta .btn{background:var(--on-key);color:#fff;border-color:var(--on-key)}.cta .btn:hover{background:#323539}
+.resource-foot .row{gap:4px 24px;font-size:14px}
+@media(max-width:910px){.mast{grid-template-columns:minmax(0,1fr)}.example{box-shadow:0 3px 0 var(--key),var(--soft-shadow)}.example .domain{margin:0}.example figcaption{margin-bottom:6px}.example dl{margin-top:12px}.resource .lead{max-width:64ch}.intro:has(#res:not(:empty)) .example{display:none}}
+@media(max-width:740px){.reading{grid-template-columns:minmax(0,1fr);gap:32px}.contents{position:static}.contents ol{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.contents a{padding-block:10px;gap:6px}.resource .intro{padding-top:14px}}
+@media(max-width:550px){.tf{grid-template-columns:minmax(0,1fr)}.mast{gap:26px}.example dl>div{padding-block:8px}.crumb{font-size:12px}.resource-top .btn{padding-inline:9px}.resource-top{column-gap:6px}.resource .jump{width:100%}.fl button{font-size:13px}.contents a{font-size:13px}}
+@media(max-height:490px){.contents{position:static}}
 </style></head><body>
-<header class="top wrap"><a class="logo" href="/">DMCA<span>Track</span></a><span class="sp" style="flex:1"></span><a class="btn plain" href="/app/?lang=en">My links</a><a class="btn" href="/app/?lang=en#signin">Sign in</a></header>
-<main><h1>External link checker</h1><p class="lead">Paste a page address and get every outbound link on it: where it goes, its anchor text, and whether it is dofollow or nofollow.</p><form id="f" data-tool="links" class="tf" novalidate><label for="u">Page address<input id="u" name="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="blog.com/post"></label><button class="pri" id="go">Show external links</button></form><p class="mut sm">Free, no sign-up. We open the page once and do not store the result.</p><div id="res" aria-live="polite"></div>
-<h2>What counts as an external link</h2><p>Any link from the page to another domain. Links to the same site and its subdomains are left out. We look at the whole page, including the menu, sidebar, comments and footer.</p>
-<h2>What to look for before you buy a link</h2>
-<ul class="t"><li><strong>How many sites are already linked.</strong> An article with dozens of unrelated outbound links is probably selling them to everyone.</li><li><strong>Who the neighbours are.</strong> Casino, loan and crypto links in an article about cooking are a bad sign.</li><li><strong>Whether links are marked.</strong> If every external link is nofollow, yours will most likely be too.</li></ul>
-<h2>What to look for after you buy</h2><p>Sellers can add more links to the same article later. Keep a copy of the list from the first day: use “Copy the list”, or save the page in DMCATrack and we will compare it for you.</p>
-<h2>Limits</h2><p>We read the page as the server sends it. Links that appear only after a script runs, such as many ads, are not in the list. Some sites block bots, and then we say so instead of guessing.</p>
-<aside class="cta"><h2>Want to know who gets added later?</h2><p>Save it in DMCATrack. We remember how the page looks today, check it again every month and show what changed while the seller’s guarantee still lasts.</p><div><a class="btn" href="/app/?lang=en">Track a paid link for free</a></div></aside></main>
-<footer class="wrap"><div class="row"><a href="/">Paid backlink tracker</a><a href="/noindex-checker/">Noindex checker</a><a href="/nofollow-link-checker/">Nofollow checker</a><a href="/guest-post-link-removed/">Guest post link removed?</a><a href="/privacy/">Privacy</a></div></footer>
+<header class="top wrap resource-top"><a class="logo" href="/">DMCA<span>Track</span></a><span class="sp" style="flex:1"></span><a class="btn plain" href="/app/?lang=en">My links</a><a class="btn pri" href="/app/?lang=en#signin">Sign in</a></header>
+<main class="resource">
+  <div class="intro"><div class="inner">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/">DMCATrack</a><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg><span aria-current="page">External link checker</span></nav>
+    <div class="mast">
+      <div>
+        <div class="type"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 14 4-4m-5 1 5-5a4 4 0 1 1 5.7 5.7l-3 3M15 13l-5 5a4 4 0 1 1-5.7-5.7l3-3"/></svg>Free SEO tool</div>
+        <h1 id="resource-title">External link checker</h1><p class="lead">See where a page links out. Check destination URLs, anchor text and link attributes, then copy the list into a spreadsheet.</p>
+        <form id="f" data-tool="links" class="tf" novalidate><label for="u">Page address<input id="u" name="url" required inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="blog.example/post"></label><button class="pri" id="go">Show external links</button></form><p class="mut sm">Free, no sign-up. We don’t save this check.</p>
+      </div>
+      <figure class="example">
+        <figcaption><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 13h8m-8 4h5"/></svg>Example · Outbound links</figcaption>
+        <strong class="domain">travelhub.example/airport-wifi</strong>
+        <dl>
+          <div><dt>maps.example</dt><dd>Terminal map</dd></div>
+          <div><dt>rail.example</dt><dd>Train times</dd></div>
+          <div><dt>myvpn.example</dt><dd><mark>Safe Wi-Fi</mark></dd></div>
+        </dl>
+      </figure>
+    </div>
+    <span class="tool-status" id="tool-status" role="status"></span>
+    <div id="res"></div>
+  </div></div>
+  <div class="inner reading">
+    <nav class="contents" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#external">What gets counted</a></li>
+<li><a href="#read">Read the list</a></li>
+<li><a href="#compare">Compare checks</a></li>
+<li><a href="#limits">Missing links</a></li></ol></nav>
+    <article class="copy" aria-labelledby="resource-title"><section aria-labelledby="external"><h2 id="external" tabindex="-1">What counts as an external link?</h2>
+        <p>An external link points from the page you checked to a different site. We exclude links to the same site and its subdomains. The results cover the HTML we receive, including menus, sidebars, comments and footers.</p>
+        <p>One domain can appear several times. For example, a second link to maps.example would raise the link count while the number of domains stayed the same.</p></section>
+<section aria-labelledby="read"><h2 id="read" tabindex="-1">How to read the outbound link list</h2>
+        <ul>
+          <li><strong>Destination.</strong> Look for the full URL you paid for. Two links to the same domain may point to different pages.</li>
+          <li><strong>Anchor text.</strong> Compare the clickable words with the agreed wording. A link without text might wrap an image.</li>
+          <li><strong>Link attributes.</strong> Filter for ordinary links or for <code>nofollow</code>, <code>sponsored</code> and <code>ugc</code>. The <a href="/nofollow-link-checker/">nofollow checker</a> explains how page-wide rules affect the result.</li>
+        </ul>
+        <p>Choose “Copy the list” to copy the filtered results, including rows beyond the ones currently visible. Paste into a spreadsheet to keep a dated record.</p></section>
+<section aria-labelledby="compare"><h2 id="compare" tabindex="-1">How to spot changes after a guest post goes live</h2>
+        <ol>
+          <li>Save the original list, the checked URL and the date as soon as your post is published.</li>
+          <li>Check the same page again before the seller’s guarantee ends. Compare destinations, anchors and attributes side by side.</li>
+          <li>Locate new links on the live page. A footer update can change a whole site at once. A new link inside your paragraph may deserve a closer look.</li>
+        </ol>
+        <p>If your placement has disappeared, follow the <a href="/guest-post-link-removed/">guest post recovery guide</a> to document it before contacting the seller.</p></section>
+<section aria-labelledby="limits"><h2 id="limits" tabindex="-1">Why might an outbound link be missing?</h2>
+        <p>Links inserted by JavaScript after load can be absent from the server’s HTML. A large response may be incomplete, and some sites block automated requests. Open the page in a browser and compare the visible link with its source before drawing conclusions.</p>
+        <p>To check whether the page also asks search engines to exclude it from results, run the <a href="/noindex-checker/">noindex checker</a>.</p></section>
+      <aside class="cta"><h2>See which outbound links appear later</h2><p>Save the page and your seller’s guarantee in DMCATrack. Compare the first and latest checks whenever you like. Sign in for monthly checks and email alerts about confirmed problems.</p>
+      <a class="btn" href="/app/?lang=en">Track a paid link for free <span aria-hidden="true">→</span></a></aside>
+    </article>
+  </div>
+</main>
+<footer class="wrap resource-foot"><nav class="row" aria-label="More resources"><a href="/">Paid backlink tracker</a><a href="/noindex-checker/">Noindex checker</a><a href="/nofollow-link-checker/">Nofollow checker</a><a href="/guest-post-link-removed/">Guest post link removed?</a><a href="/privacy/">Privacy</a></nav></footer>
 <script type="module" src="/assets/tools.js"></script>
 </body></html>
