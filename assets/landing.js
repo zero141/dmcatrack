@@ -19,6 +19,8 @@ let woken = false;
 $('f').addEventListener('focusin', () => { if (!woken) { woken = true; fetch(API + '/up', { mode: 'no-cors' }).catch(() => {}) } });
 
 const R = T.res;
+// Стрічка Medium не показує rel і правил для Google: так і кажемо.
+const F = { en: ['not visible in the Medium feed', 'Medium does not let bots open its pages, so we read this post from its public feed. Check nofollow yourself.'], uk: ['у стрічці Medium не видно', 'Medium не пускає ботів на сторінки, тому ми прочитали статтю з його публічної стрічки. Nofollow перевір самостійно.'], ru: ['в ленте Medium не видно', 'Medium не пускает ботов на страницы, поэтому мы прочитали статью из его публичной ленты. Nofollow проверь самостоятельно.'] }[T.lang];
 const bad = m => $('res').innerHTML = `<p class="bad" role="alert"><strong>${esc(m)}</strong></p>`;
 $('f').onsubmit = async e => {
   e.preventDefault();
@@ -37,14 +39,14 @@ function show(url, tgt, c) {
   const others = c.out.filter(x => !c.mine.some(y => y.href === x.href)), f = [];
   if (c.status) f.push([R.code, c.status]);
   if (c.state === 'ok') {
-    if (m) f.push([R.anchor, m.anchor || R.noAnchor], ['rel', m.rel || 'dofollow']);
-    f.push([R.google, c.noindex ? R.closed : R.open], [R.others, others.length]);
+    if (m) f.push([R.anchor, m.anchor || R.noAnchor], ['rel', c.feed ? F[0] : m.rel || 'dofollow']);
+    f.push([R.google, c.feed ? F[0] : c.noindex ? R.closed : R.open], [R.others, others.length]);
   }
-  $('res').innerHTML = `<div class="card"><h3 class="${cls}">${h}</h3><p class="mut sm brk">${esc(url)}</p>${c.state === 'blocked' ? `<p>${R.blockedP}</p>` : ''}
+  $('res').innerHTML = `<div class="card"><h3 class="${cls}">${h}</h3><p class="mut sm brk">${esc(url)}</p>${c.state === 'blocked' ? `<p>${R.blockedP}</p>` : c.feed ? `<p>${F[1]}</p>` : ''}
    <dl class="facts">${f.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
    ${c.moved ? `<p class="sm brk">${R.moved} ${esc(c.final)}</p>` : ''}
    ${others.length ? `<details><summary>${R.list}</summary><ul class="links">${others.slice(0, 100).map(x => `<li><span>${esc(x.host)}<br><small>${esc(x.anchor || R.noAnchor)}</small></span><small>${esc(x.rel)}</small></li>`).join('')}</ul></details>` : ''}
-   ${tgt ? `<div class="row"><button class="pri" id="keep">${R.keep}</button><span class="mut sm">${R.keepP}</span></div>` : `<p class="sm mut">${R.addTarget}</p>`}</div>`;
+   ${tgt ? `<div class="row"><button class="pri" id="keep">${R.keep}</button>${c.state === 'blocked' ? '' : `<span class="mut sm">${R.keepP}</span>`}</div>` : `<p class="sm mut">${R.addTarget}</p>`}</div>`;
   if (tgt) $('keep').onclick = () => {
     const links = load();
     if (links.length >= FREE_LINKS) return openLead('Solo');

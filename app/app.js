@@ -145,8 +145,9 @@ function rows() {
 
 // Картка ссилки
 const mine = x => { const y = x.mine?.[0]; return y ? y.anchor || T.noA : T.no };
-const rel = x => { const y = x.mine?.[0]; return y ? /nofollow|ugc|sponsored/.test(y.rel) ? y.rel : x.pageNofollow ? 'nofollow' : 'dofollow' : '' };
-const view = x => x.state === 'gone' ? { code: String(x.status) } : { mine: mine(x), rel: rel(x), url: x.mine?.[0]?.href || '', google: x.noindex ? T.noidx : T.idx, out: String((x.out || []).length), title: x.title || '', final: x.moved ? x.final : '', code: String(x.status || '') };
+const feedNo = { en: 'not visible in the Medium feed', uk: 'у стрічці Medium не видно', ru: 'в ленте Medium не видно' };
+const rel = x => { const y = x.mine?.[0]; return y ? x.feed ? feedNo[lang] : /nofollow|ugc|sponsored/.test(y.rel) ? y.rel : x.pageNofollow ? 'nofollow' : 'dofollow' : '' };
+const view = x => x.state === 'gone' ? { code: String(x.status) } : { mine: mine(x), rel: rel(x), url: x.mine?.[0]?.href || '', google: x.feed ? feedNo[lang] : x.noindex ? T.noidx : T.idx, out: String((x.out || []).length), title: x.title || '', final: x.moved ? x.final : '', code: String(x.status || '') };
 const when = x => new Date(x.at).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' });
 // «Було / стало» в одній таблиці, щоб різницю було видно в рядку.
 function compare(a, b) {
