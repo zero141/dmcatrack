@@ -1,10 +1,10 @@
-import { ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, diff, today, FREE_LINKS, HOUR } from '../assets/core.js';
+import { API, api, flag as mem, ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, diff, today, FREE_LINKS, HOUR } from '../assets/core.js';
 import strings, { letters } from './strings.js';
 import demo from './demo.js';
 
 const $ = i => document.getElementById(i), LANGS = ['en', 'uk', 'ru'];
-const mem = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
 let lang = [new URLSearchParams(location.search).get('lang'), mem.get('dmcatrack-lang'), ...(navigator.languages || []).map(x => x.slice(0, 2)), 'en'].find(x => LANGS.includes(x));
+let me = null, loading = !!mem.get('dmcatrack-in'), local = [], loginToken = '';
 let T, links = load(), busy = new Set(), F = { tab: 'all', q: '', proj: '', sort: 'g' }, addTab = 'one';
 
 // Слова й дати
@@ -35,7 +35,42 @@ function toast(text, undo) {
   const b = $('toast'), u = b.lastElementChild; b.firstElementChild.textContent = text; u.hidden = !undo; u.textContent = T.undo;
   u.onclick = () => { undo(); b.hidden = true; commit() }; b.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => b.hidden = true, 7000);
 }
-function commit() { if (!save(links)) toast(T.noStore); draw() }
+function commit() { if (!me && !save(links)) toast(T.noStore); draw() }
+const swap = x => { const i = links.findIndex(l => l.id === x.id); if (i >= 0) links[i] = x; draw() };
+
+// Акаунт. Поки людина не ввійшла, список живе в браузері, після входу на сервері.
+function fail(e) {
+  if (e.message === 'auth') { me = null; mem.set('dmcatrack-in', null); links = load(); draw(); return toast(T.eAuth) }
+  toast(e.message === 'limit' ? T.eLimit : e.message === 'invalid' && e.data?.error === 'limit' ? fmt(T.limit, { n: plural(e.data.limit, T.l) }) : e.message === 'invalid' ? T.eInvalid : T.eOff);
+}
+async function enter(user) {
+  mem.set('dmcatrack-in', '1'); loading = true; draw();
+  try {
+    me = user || await api('GET', '/me'); local = load().filter(l => !l.demo); links = await api('GET', '/links'); loading = false;
+    const move = mem.get('dmcatrack-move'); mem.set('dmcatrack-move', null);
+    if (move && local.some(l => l.id === move)) return moveLocal(move);
+    draw();
+  } catch (e) { loading = false; me = null; if (e.message === 'auth') { mem.set('dmcatrack-in', null); draw() } else { draw(); toast(T.eOff) } }
+}
+async function moveLocal(openId) {
+  try {
+    const at = local.findIndex(l => l.id === openId), made = await api('POST', '/links', { links: local });
+    links.push(...made); save([]); local = []; if (at >= 0) location.hash = 'link-' + made[at].id;
+    draw(); toast(fmt(T.added, { n: made.length }));
+  } catch (e) { draw(); fail(e) }
+}
+async function leave(path, method) { try { await api(method, path); me = null; mem.set('dmcatrack-in', null); links = load(); location.hash = 'links'; draw() } catch (e) { fail(e) } }
+const G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.600c0-1.600-.1-3.100-.4-4.600H24v9h12.900c-.6 3-2.200 5.500-4.700 7.200l7.700 6c4.500-4.200 7.100-10.400 7.100-17.600z"/><path fill="#FBBC05" d="M10.500 28.600c-.5-1.500-.8-3-.8-4.600s.3-3.100.8-4.600l-8-6.200A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>';
+async function openLogin() {
+  openDlg(`<div class="stack"><h2 style="font-size:28px">${T.signH}</h2><p>${T.signP}</p><div id="gg" hidden><a class="btn" style="width:100%" href="${API}/auth/google?lang=${lang}">${G}${T.google}</a><p class="mut sm" style="text-align:center;margin:14px auto 0">${T.or}</p></div>
+   <form data-f="login" class="stack" novalidate><label>${T.email}<input name="email" type="email" autocomplete="email" required placeholder="you@mail.com"></label><p class="bad" role="alert" data-err></p><div class="row"><button class="pri">${T.sendLink}</button><button type="button" class="plain" data-a="close">${T.cancel}</button></div></form><p class="mut sm">${T.signNote} <a href="${lang === 'en' ? '/' : `/${lang}/`}privacy/">${T.privacy}</a></p></div>`);
+  track('login_open'); try { const o = await api('GET', '/auth/options'); if (o.google && $('gg')) $('gg').hidden = false } catch {}
+}
+function vAccount() {
+  return `<h1>${T.account}</h1><div class="stack" style="max-width:640px;margin-top:20px;gap:24px"><dl class="facts" style="margin:0"><div><dt>${T.email}</dt><dd>${esc(me.email)}</dd></div><div><dt>${T.plan}</dt><dd>${T.plans[me.plan]}</dd></div><div><dt>${T.links}</dt><dd class="num">${links.length} / ${me.limit}</dd></div></dl>
+  <p>${T.planP} <a href="${lang === 'en' ? '/' : `/${lang}/`}#pricing">${T.want}</a></p><div class="row"><button data-a="csv">${T.exp}</button><button data-a="logout">${T.out}</button></div>
+  <div class="box"><h3>${T.delAcc}</h3><p class="mut">${T.delAccP}</p><div><button data-a="delAcc" class="bad">${T.delAcc}</button></div></div></div>`;
+}
 
 // Перевірка: по дві одночасно, 429 зупиняє чергу
 const errText = e => e.message === 'limit' ? T.eLimit : T.eOff;
@@ -44,21 +79,25 @@ async function check(list) {
   await Promise.all([0, 1].map(async () => {
     while (queue.length) {
       const l = queue.shift();
-      if (!err) try { const c = await ask(l.url, l.tgt); record(l, c); if (!l.anchor && c.mine?.[0]?.anchor) l.anchor = c.mine[0].anchor } catch (e) { err = e }
+      if (!err) try {
+        if (me) { const x = await api('POST', `/links/${l.id}/check`); busy.delete(l.id); swap(x) }
+        else { const c = await ask(l.url, l.tgt); record(l, c); if (!l.anchor && c.mine?.[0]?.anchor) l.anchor = c.mine[0].anchor }
+      } catch (e) { err = e }
       busy.delete(l.id); commit();
     }
   }));
-  if (err) toast(errText(err)); else if (list.some(l => !l.demo)) track('links_checked', { count: list.length });
+  if (err) err.message === 'auth' ? fail(err) : toast(errText(err)); else if (list.some(l => !l.demo)) track('links_checked', { count: list.length });
 }
-const due = () => links.filter(l => !l.demo && l.pend && Date.now() - l.pendAt >= HOUR);
+const due = () => me ? [] : links.filter(l => !l.demo && l.pend && Date.now() - l.pendAt >= HOUR);
 setInterval(() => { const d = due(); if (d.length && !busy.size) check(d) }, 6e4);
 
 // Список
 function vLinks() {
-  if (!links.length) return `<div class="empty stack"><h1>${T.emptyH}</h1><p>${T.emptyP}</p>${addForm()}<div><button class="plain" data-a="demo" style="text-decoration:underline">${T.demo}</button></div></div>`;
+  const move = me && local.length ? `<div class="row help" style="margin-bottom:20px"><p style="flex:1 1 300px"><strong>${fmt(T.moveP, { n: local.length })}</strong></p><button class="pri" data-a="move">${T.move}</button></div>` : '';
+  if (!links.length) return `${move}<div class="empty stack"><h1>${T.emptyH}</h1><p>${T.emptyP}</p>${addForm()}<div><button class="plain" data-a="demo" style="text-decoration:underline">${T.demo}</button></div></div>`;
   const claim = links.filter(l => needs(l) && active(l)), sum = claim.reduce((a, l) => a + l.price, 0), cnt = { all: links.length, act: 0, wait: 0, ok: 0, un: 0 }; links.forEach(l => cnt[tabOf(l)]++);
   const projs = [...new Set(links.map(l => l.proj).filter(Boolean))], real = links.some(l => !l.demo);
-  return `${links.some(l => l.demo) ? `<div class="row help" style="margin-bottom:20px;padding:10px 20px"><strong>${T.demoBar}</strong><button data-a="demoOff" class="plain" style="text-decoration:underline">${T.demoOff}</button></div>` : ''}
+  return `${move}${links.some(l => l.demo) ? `<div class="row help" style="margin-bottom:20px;padding:10px 20px"><strong>${T.demoBar}</strong><button data-a="demoOff" class="plain" style="text-decoration:underline">${T.demoOff}</button></div>` : ''}
   ${sum ? `<div class="claim"><b class="num">${money(sum)}</b><div><strong>${T.claim}</strong><br>${fmt(T.nearest, { n: plural(Math.min(...claim.map(left)), T.d) })}</div><button class="btn" data-tab="act">${T.show}</button></div>` : ''}
   <div class="row" style="justify-content:space-between"><h1>${T.links}</h1><button data-a="all" ${busy.size || !real ? 'disabled' : ''}>${busy.size ? fmt(T.checking, { n: busy.size }) : T.checkAll}</button></div>
   <div class="tabs" style="margin-top:14px">${Object.keys(cnt).map(k => `<button data-tab="${k}" aria-pressed="${F.tab === k}">${T.tabs[k]} <span class="num">${cnt[k]}</span></button>`).join('')}</div>
@@ -66,7 +105,7 @@ function vLinks() {
    ${projs.length ? `<select id="proj" aria-label="${T.projL}"><option value="">${T.allProj}</option>${projs.map(p => `<option${p === F.proj ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
    <select id="sort" aria-label="${T.sortL}">${Object.entries(T.sort).map(([k, v]) => `<option value="${k}"${k === F.sort ? ' selected' : ''}>${v}</option>`).join('')}</select><button data-a="csv" style="border-color:var(--line)">${T.exp}</button></div>
   <div class="th" aria-hidden="true">${T.th.map((x, i) => `<span${i === 5 ? ' style="text-align:right"' : ''}>${x}</span>`).join('')}</div><div id="rows">${rows()}</div>
-  <p class="mut sm" style="margin-top:20px">${T.local}</p>`;
+  ${me ? '' : `<div class="row help" style="margin-top:28px"><p style="flex:1 1 300px">${T.local}</p><button data-a="login">${T.sign}</button></div>`}`;
 }
 const hay = l => [l.url, l.anchor, l.seller, l.proj].join(' ').toLowerCase();
 const rank = l => (needs(l) ? 0 : l.pend ? 1e5 : unchecked(l) ? 2e5 : 3e5) + (active(l) ? left(l) : 9e4);
@@ -96,6 +135,7 @@ function vLink(l) {
   <p class="brk" style="margin-top:10px"><a target="_blank" rel="noopener noreferrer" href="https://${esc(l.url)}">${esc(l.url)}</a></p>
   <div class="row" style="margin-top:16px"><button data-a="check" ${busy.has(l.id) ? 'disabled' : ''}>${busy.has(l.id) ? fmt(T.checking, { n: '' }) : T.check}</button>${act('edit', T.edit)}${act('del', T.del)}</div>
   <dl class="facts">${facts.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
+  ${(b || l.pend) && T.why[l.pend || l.kind] ? `<p style="margin-bottom:20px;font-size:17px">${T.why[b ? l.kind : l.pend]}</p>` : ''}
   ${help ? `<div class="${needs(l) ? 'todo' : 'help stack'}">${needs(l) ? `<h2 style="font-size:20px">${T.todo}</h2>` : ''}<p>${help[0]}</p>${help[1] ? `<div class="row">${help[1]}</div>` : ''}</div>` : ''}
   ${l.base || l.cur ? `<div class="two">${snap(l.base, null, T.was)}${l.cur && l.cur.at !== l.base?.at ? snap(l.cur, l.base, T.now) : ''}</div>` : ''}
   ${d ? `<section class="sec"><h2 style="font-size:24px">${T.ch}</h2>${changed ? [[d.added, T.added2, x => `<li>${item(x)}</li>`], [d.removed, T.removed, x => `<li class="was">${item(x)}</li>`], [d.changed, T.changed, ([o, x]) => `<li><span>${esc(x.host)}<br><small><span class="was">${esc(o.anchor || T.noA)} ${esc(o.rel)}</span> → <mark>${esc(x.anchor || T.noA)} ${esc(x.rel)}</mark></small></span></li>`]].filter(x => x[0].length).map(([a, h, f]) => `<div><h3>${h}: ${a.length}</h3><ul class="links" style="margin-top:8px">${a.slice(0, 200).map(f).join('')}</ul></div>`).join('') : `<p class="mut">${T.noCh}</p>`}
@@ -124,24 +164,36 @@ const norm = o => ({ url: cleanUrl(o.url || ''), tgt: cleanUrl(o.tgt || '').repl
 function invalid(list) { for (const [i, x] of list.entries()) { if (!isUrl(x.url)) return fmt(T.eUrl, { n: i + 1 }); if (!isUrl(x.tgt)) return fmt(T.eTgt, { n: i + 1 }) } return '' }
 document.addEventListener('submit', e => {
   const f = e.target; if (!f.dataset.f) return; e.preventDefault(); const err = f.querySelector('[data-err]'), o = Object.fromEntries(new FormData(f));
+  if (f.dataset.f === 'login') {
+    if (!/^\S+@\S+\.\S+$/.test(o.email)) return err.textContent = T.eMail;
+    const b = f.querySelector('button'); b.disabled = true;
+    return api('POST', '/auth/email', { email: o.email.trim(), lang }).then(() => { track('login_email'); openDlg(`<div class="stack"><h2 style="font-size:28px">${T.sentH}</h2><p>${fmt(T.sentP, { n: `<strong class="brk">${esc(o.email)}</strong>` })}</p><div><button data-a="close">${T.ok}</button></div></div>`) },
+      x => { b.disabled = false; err.textContent = x.message === 'limit' ? T.eMails : x.message === 'invalid' ? T.eMail : T.eOff });
+  }
   if (f.dataset.f === 'edit') {
     const l = links.find(x => x.id === f.dataset.id), n = norm(o), bad = invalid([n]); if (bad) return err.textContent = bad;
-    if (n.url !== l.url || n.tgt !== l.tgt) Object.assign(l, { base: null, cur: null, last: null, kind: 'new', pend: null, pendAt: null, ignore: null, claim: '', found: null });
+    if (!me && (n.url !== l.url || n.tgt !== l.tgt)) Object.assign(l, { base: null, cur: null, last: null, kind: 'new', pend: null, pendAt: null, ignore: null, claim: '', found: null });
+    if (me) return api('PATCH', '/links/' + l.id, n).then(x => { $('dlg').close(); swap(x); toast(T.saved) }, fail);
     Object.assign(l, n); $('dlg').close(); commit(); return toast(T.saved);
   }
   const list = (addTab === 'one' ? [o] : (o.bulk || '').split('\n').filter(x => x.trim()).map(x => { const [url, tgt, anchor, price, seller, guar] = x.split(x.includes('\t') ? '\t' : x.includes(';') ? ';' : ','); return { url, tgt, anchor, price, seller, guar } })).map(norm);
   const bad = list.length ? invalid(list) : fmt(T.eUrl, { n: 1 }); if (bad) return err.textContent = bad;
-  const mine = links.filter(l => !l.demo);
-  if (mine.length + list.length > FREE_LINKS) { track('limit_hit'); err.innerHTML = `${fmt(T.limit, { n: plural(FREE_LINKS, T.l) })} <a href="${lang === 'en' ? '/' : `/${lang}/`}#pricing">${T.want}</a>`; return }
+  const mine = links.filter(l => !l.demo), max = me ? me.limit : FREE_LINKS;
+  if (mine.length + list.length > max) { track('limit_hit'); err.innerHTML = `${fmt(T.limit, { n: plural(max, T.l) })} <a href="${lang === 'en' ? '/' : `/${lang}/`}#pricing">${T.want}</a>`; return }
+  if (me) {
+    const b = f.querySelector('.pri'); b.disabled = true;
+    return api('POST', '/links', { links: list }).then(add => { links.push(...add); $('dlg').close(); F.tab = 'all'; track('links_added', { count: add.length }); location.hash = add.length === 1 ? 'link-' + add[0].id : 'links'; draw(); check(add) }, x => { b.disabled = false; fail(x) });
+  }
   const add = list.map(newLink); links = [...mine, ...add]; $('dlg').close(); F.tab = 'all'; track('links_added', { count: add.length });
   if (add.length === 1) location.hash = 'link-' + add[0].id; else location.hash = 'links';
   commit(); toast(fmt(T.added, { n: add.length })); check(add);
 });
-const openDlg = html => { $('dlg').innerHTML = html; $('dlg').showModal() };
+const openDlg = html => { $('dlg').innerHTML = html; if (!$('dlg').open) $('dlg').showModal() };
 const openAdd = () => openDlg(`<div class="stack"><h2 style="font-size:26px">${T.add}</h2>${addForm()}</div>`);
 
 function csv() {
-  const c = v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v };
+  // Excel сприймає формулу й після іншого роздільника, тому їх прибираємо, а кожне поле беремо в лапки.
+  const c = v => `"${String(v ?? '').replace(/[\r\n\t;|]+/g, ' ').replace(/^(?=\s*[=+\-@])/, "'").replace(/"/g, '""')}"`;
   const text = '\ufeff' + [['Page', 'Site', 'Anchor', 'Price', 'Seller', 'Guarantee days', 'Bought', 'Project', 'Status', 'Checked'], ...links.map(l => ['https://' + l.url, l.tgt, l.anchor, l.price, l.seller, l.guar, l.bought, l.proj, status(l).t, l.last?.at || ''])].map(r => r.map(c).join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = `dmcatrack-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
 }
@@ -150,9 +202,14 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a],[data-tab],[data-add]'); if (!b) return;
   if (b.dataset.tab) { F.tab = b.dataset.tab; return draw() }
   if (b.dataset.add) { addTab = b.dataset.add; return $('dlg').open ? ($('dlg').close(), openAdd()) : draw() }
-  const l = links.find(x => '#link-' + x.id === location.hash), a = b.dataset.a, set = o => { const old = { ...l }; Object.assign(l, o); commit(); toast(T.saved, () => Object.assign(l, old)) };
+  const l = links.find(x => '#link-' + x.id === location.hash), a = b.dataset.a, set = o => { if (me) return api('PATCH', '/links/' + l.id, o).then(x => { swap(x); toast(T.saved) }, fail); const old = { ...l }; Object.assign(l, o); commit(); toast(T.saved, () => Object.assign(l, old)) };
   if (a === 'close') { $('dlg').open ? $('dlg').close() : draw() } else if (a === 'demo') { links = demo(); commit() } else if (a === 'demoOff') { links = links.filter(x => !x.demo); commit() }
   else if (a === 'all') check(links); else if (a === 'csv') csv();
+  else if (a === 'login') openLogin()
+  else if (a === 'enter') { b.disabled = true; try { const u = await api('POST', '/auth/verify', { token: loginToken, lang }); $('dlg').close(); track('login_done', { method: 'email' }); enter(u) } catch (x) { openDlg(`<div class="stack"><h2 style="font-size:28px">${x.message === 'invalid' ? T.oldH : T.eOff}</h2><p>${x.message === 'invalid' ? T.oldP : ''}</p><div><button class="pri" data-a="${x.message === 'invalid' ? 'login' : 'enter'}">${x.message === 'invalid' ? T.sign : T.again}</button></div></div>`) } }
+  else if (a === 'move') { b.disabled = true; moveLocal() } else if (a === 'logout') leave('/auth/logout', 'POST')
+  // Видалення на сервері не повернути, тому питаємо другим натисканням.
+  else if (a === 'delAcc' || (a === 'del' && me && l)) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T.sure; b.classList.add('bad'); return } if (a === 'delAcc') return leave('/me', 'DELETE'); try { await api('DELETE', '/links/' + l.id); links = links.filter(x => x !== l); location.hash = 'links'; draw(); toast(T.deleted) } catch (x) { fail(x) } }
   else if (!l) return;
   else if (a === 'check') l.demo ? toast(T.demoNo) : check([l])
   else if (a === 'edit') openDlg(`<div class="stack"><h2 style="font-size:26px">${T.edit}</h2><form data-f="edit" data-id="${l.id}" class="stack" novalidate>${fields(l)}<p class="bad" role="alert" data-err></p><div class="row"><button class="pri">${T.saved.replace(/.*/, { en: 'Save', uk: 'Зберегти', ru: 'Сохранить' }[lang])}</button><button type="button" class="plain" data-a="close">${T.cancel}</button></div></form></div>`)
@@ -160,6 +217,7 @@ document.addEventListener('click', async e => {
   else if (a === 'copy') { const t = $('lt'); try { await navigator.clipboard.writeText(t.value); toast(T.copied); track('letter_copied', { kind: l.kind }) } catch { t.focus(); t.select(); toast(T.noCopy) } }
   else if (a === 'sent' || a === 'fixed') set({ claim: a }); else if (a === 'reopen') set({ claim: '' })
   // «Усе гаразд»: нинішній вигляд стає зразком, а ця проблема більше не рахується.
+  else if (a === 'fine' && me) api('POST', `/links/${l.id}/accept`).then(x => { swap(x); toast(T.saved) }, fail)
   else if (a === 'fine') set({ ignore: l.kind, kind: 'ok', found: null, claim: '', base: l.cur?.state === 'ok' ? l.cur : l.base });
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { F.q = e.target.value; $('rows').innerHTML = rows() } });
@@ -169,13 +227,25 @@ $('add').onclick = () => links.length ? openAdd() : ($('view').querySelector('in
 
 function draw() {
   T = strings[lang]; document.documentElement.lang = lang; $('lang').value = lang; $('logo').href = lang === 'en' ? '/' : `/${lang}/`; $('add').innerHTML = T.add.replace(/ (.*)/, '<span class="wide">$1</span>');
-  const h = location.hash.slice(1), l = h.startsWith('link-') && links.find(x => 'link-' + x.id === h), sellers = h === 'sellers';
-  $('nav').innerHTML = [['links', T.links], ['sellers', T.sellers]].map(([k, t]) => `<a href="#${k}"${(k === 'sellers') === sellers ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const h = location.hash.slice(1), l = h.startsWith('link-') && links.find(x => 'link-' + x.id === h), sellers = h === 'sellers', acc = h === 'account' && me;
+  $('nav').innerHTML = [['links', T.links], ['sellers', T.sellers], ...(me ? [['account', T.account]] : [])].map(([k, t]) => `<a href="#${k}"${k === (acc ? 'account' : sellers ? 'sellers' : 'links') ? ' aria-current="page"' : ''}>${t}</a>`).join('') + (me || loading ? '' : `<button class="plain" data-a="login" style="margin-left:auto;font-weight:600">${T.sign}</button>`);
   // Не стираємо форму, яку людина саме заповнює.
   const typed = $('view').querySelector('form[data-f=add]') && !links.length && draw.k === lang + addTab + h;
-  if (!typed) { $('view').innerHTML = l ? vLink(l) : sellers ? vSellers() : vLinks(); }
-  draw.k = lang + addTab + h; document.title = (l ? host(l) : sellers ? T.sellers : T.links) + ' | DMCATrack';
+  if (!typed) { $('view').innerHTML = loading ? `<p class="mut" style="padding:40px 0">${T.loading}</p>` : l ? vLink(l) : acc ? vAccount() : sellers ? vSellers() : vLinks(); }
+  draw.k = lang + addTab + h; document.title = (sellers ? T.sellers : acc ? T.account : T.links) + ' | DMCATrack';
 }
-addEventListener('hashchange', () => { draw(); scrollTo(0, 0) });
-addEventListener('storage', () => { if (!busy.size && !$('dlg').open) { links = load(); draw() } });
-draw(); if (due().length) check(due());
+addEventListener('hashchange', () => { route(); scrollTo(0, 0) });
+addEventListener('storage', () => { if (!me && !busy.size && !$('dlg').open) { links = load(); draw() } });
+// Код для входу одразу прибираємо з адреси, щоб він не лишився в історії чи аналітиці.
+function route() {
+  const h = location.hash;
+  if (/^#(login=|login-failed|signed-in|signin)/.test(h)) history.replaceState(null, '', location.pathname + '#links');
+  draw();
+  if (h.startsWith('#login=')) { loginToken = h.slice(7); openDlg(`<div class="stack"><h2 style="font-size:28px">${T.hiH}</h2><p>${T.hiP}</p><div><button class="pri" data-a="enter">${T.sign}</button></div></div>`) }
+  else if (h === '#signed-in') { track('login_done', { method: 'google' }); enter() }
+  else if (h === '#login-failed') toast(T.eLogin);
+  else if (h === '#signin' && !me && !loading) openLogin();
+  return h;
+}
+if (route() !== '#signed-in' && loading) enter();
+if (due().length) check(due());

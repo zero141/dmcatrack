@@ -9,6 +9,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const GA = `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0PYMB2RCR5');addEventListener('load',()=>setTimeout(()=>{const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-0PYMB2RCR5';s.async=true;document.head.append(s)},1500))</script>`;
 const css = readFileSync(new URL('./assets/site.css', import.meta.url), 'utf8').trim();
 const common = l => `<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">\n${(l === 'en' ? ['latin'] : ['latin', 'cyrillic']).map(x => `<link rel="preload" href="/assets/manrope-${x}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}\n<style>\n${css}\n</style>\n${GA}`;
+// У кабінеті в аналітику йде лише загальна назва, без адрес ссилок.
+const appHead = () => common('en').replace("gtag('config','G-0PYMB2RCR5')", "gtag('config','G-0PYMB2RCR5',{page_title:'App',page_location:location.origin+'/app/'})");
 const head = (l, path, t) => `<link rel="canonical" href="${SITE}${home(l)}${path}">
 ${LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${SITE}${home(x)}${path}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${SITE}/${path}">
@@ -40,7 +42,7 @@ for (const l of LANGS) {
   out(home(l).slice(1) + 'privacy/index.html', fill(read('privacy.html'), { ...p, lang: l, home: home(l), head: head(l, 'privacy/', p), langs: langs(l, 'privacy/'),
     sections: p.s.map(x => `<section class="stack" style="gap:8px"><h2 style="font-size:22px">${esc(x[0])}</h2><p>${esc(x[1])}</p></section>`).join('\n') }));
 }
-out('app/index.html', fill(read('app.html'), { head: common('en') }));
+out('app/index.html', fill(read('app.html'), { head: appHead() }));
 out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'privacy/'].flatMap(p => LANGS.map(l => `<url><loc>${SITE}${home(l)}${p}</loc></url>`)).join('\n')}\n</urlset>\n`);
 out('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log('Готово:', LANGS.join(', '));

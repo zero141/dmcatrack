@@ -21,6 +21,22 @@ export async function ask(url, target) {
   return r.json();
 }
 
+// Запити від імені акаунта: cookie + захист від CSRF.
+const cookie = n => document.cookie.split('; ').find(x => x.startsWith(n + '='))?.slice(n.length + 1);
+export async function api(method, path, body, retry = true) {
+  let r;
+  try {
+    if (method !== 'GET' && !cookie('XSRF-TOKEN')) await fetch(API + '/sanctum/csrf-cookie', { credentials: 'include' });
+    r = await fetch(API + path, { method, credentials: 'include', headers: { accept: 'application/json', 'content-type': 'application/json', 'x-xsrf-token': decodeURIComponent(cookie('XSRF-TOKEN') || '') }, body: body && JSON.stringify(body) });
+  } catch { throw Error('offline') }
+  if (r.status === 419 && retry) { await fetch(API + '/sanctum/csrf-cookie', { credentials: 'include' }); return api(method, path, body, false) }
+  if (r.status === 204) return null;
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(Error({ 401: 'auth', 404: 'missing', 422: 'invalid', 429: 'limit' }[r.status] || 'offline'), { data });
+  return data;
+}
+export const flag = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} } };
+
 // Та сама логіка, що Judge::compare у бекенді. Міняти разом.
 const nofollow = x => x.pageNofollow || (x.mine.length > 0 && x.mine.every(m => /\b(nofollow|sponsored|ugc)\b/.test(m.rel)));
 const key = h => { try { const u = new URL(h); return u.hostname.replace(/^www\./, '') + decodeURIComponent(u.pathname).toLowerCase().replace(/\/+$/, '') + u.search } catch { return h } };

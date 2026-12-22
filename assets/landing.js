@@ -1,4 +1,4 @@
-import { ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, FREE_LINKS } from './core.js';
+import { API, flag, ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, FREE_LINKS } from './core.js';
 const $ = i => document.getElementById(i), T = JSON.parse($('T').textContent);
 
 // Мову лише пропонуємо, без переадресації.
@@ -10,6 +10,10 @@ if (!pref && want && want !== T.lang) {
   $('hintA').textContent = T.offer[want].text; $('hintA').href = T.offer[want].href; $('hint').hidden = false;
   $('hintA').onclick = () => remember(want); $('hintX').onclick = () => { remember(T.lang); $('hint').hidden = true };
 }
+
+// Безкоштовний сервер засинає: будимо його, щойно людина почала заповнювати форму.
+let woken = false;
+$('f').addEventListener('focusin', () => { if (!woken) { woken = true; fetch(API + '/up', { mode: 'no-cors' }).catch(() => {}) } });
 
 const R = T.res;
 const bad = m => $('res').innerHTML = `<p class="bad" role="alert"><strong>${esc(m)}</strong></p>`;
@@ -44,7 +48,7 @@ function show(url, tgt, c) {
     const l = newLink({ url: cleanUrl(url), tgt, anchor: m?.anchor || '' });
     record(l, c); links.push(l);
     if (!save(links)) return bad(R.noStore);
-    track('link_saved'); location.href = `/app/?lang=${T.lang}#link-${l.id}`;
+    flag.set('dmcatrack-move', flag.get('dmcatrack-in') ? l.id : null); track('link_saved'); location.href = `/app/?lang=${T.lang}#link-${l.id}`;
   };
 }
 
