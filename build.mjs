@@ -1,6 +1,7 @@
 // node build.mjs: збирає сторінки з src/ у корінь. Без залежностей. Результат комітимо, GitHub Pages віддає його як є.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { strings, privacy } from './src/strings.mjs';
+import { tools } from './src/tools.mjs';
 
 const SITE = 'https://dmcatrack.com', NAMES = { en: 'English', uk: 'Українська', ru: 'Русский' }, LANGS = Object.keys(NAMES);
 const home = l => l === 'en' ? '/' : `/${l}/`;
@@ -28,7 +29,7 @@ const langs = (l, path) => `<select id="lang" class="lang" aria-label="${LANG_WO
 const fill = (tpl, v) => tpl.replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
   const r = k.split('.').reduce((o, p) => o?.[p], v);
   if (typeof r !== 'string') throw Error('Нема тексту: ' + k);
-  return ['head', 'langs', 'letters', 'uses', 'steps', 'plans', 'faqs', 'json', 'sections'].includes(k) ? r : esc(r);
+  return ['head', 'langs', 'letters', 'uses', 'steps', 'plans', 'faqs', 'json', 'sections', 'tools', 'tool', 'body'].includes(k) ? r : esc(r);
 });
 const out = (file, text) => { mkdirSync(new URL('./' + file.replace(/[^/]*$/, ''), import.meta.url), { recursive: true }); writeFileSync(new URL('./' + file, import.meta.url), text) };
 const read = f => readFileSync(new URL('./src/' + f, import.meta.url), 'utf8');
@@ -36,10 +37,11 @@ const read = f => readFileSync(new URL('./src/' + f, import.meta.url), 'utf8');
 const shape = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' ? shape(v, p + k + '.') : [p + k]);
 for (const l of LANGS) for (const set of [strings, privacy]) if (shape(set[l]).join() !== shape(set.en).join()) throw Error('Різні ключі в перекладі ' + l);
 
+const toolLinks = skip => tools.filter(t => t.slug !== skip).map(t => `<a href="/${t.slug}/">${esc(t.link)}</a>`).join('');
 const offer = Object.fromEntries(LANGS.map(l => [l, { text: strings[l].offer.text, href: home(l) }]));
 for (const l of LANGS) {
   const s = strings[l];
-  out(home(l).slice(1) + 'index.html', fill(read('landing.html'), { ...s, lang: l, home: home(l), head: head(l, '', s) + '\n' + ld(l, s), langs: langs(l, ''),
+  out(home(l).slice(1) + 'index.html', fill(read('landing.html'), { ...s, lang: l, home: home(l), head: head(l, '', s) + '\n' + ld(l, s), langs: langs(l, ''), tools: l === 'en' ? toolLinks() : '',
     letters: s.letters.map(x => `<li><b aria-hidden="true">${x[0]}</b><h3>${esc(x[1])}</h3><p>${esc(x[2])}</p></li>`).join('\n'),
     uses: s.uses.map(x => `<li><h3>${esc(x[0])}</h3><p class="mut">${esc(x[1])}</p></li>`).join('\n'),
     steps: s.steps.map(x => `<li><h3>${esc(x[0])}</h3><p class="mut">${esc(x[1])}</p></li>`).join('\n'),
@@ -50,6 +52,14 @@ for (const l of LANGS) {
   out(home(l).slice(1) + 'privacy/index.html', fill(read('privacy.html'), { ...p, lang: l, home: home(l), head: head(l, 'privacy/', p), langs: langs(l, 'privacy/'),
     sections: p.s.map(x => `<section class="stack" style="gap:8px"><h2 style="font-size:22px">${esc(x[0])}</h2><p>${esc(x[1])}</p></section>`).join('\n') }));
 }
+// Сторінки під вузькі запити. Лише англійською: українською й російською такого попиту в підказках Google не видно.
+for (const t of tools) {
+  const url = `${SITE}/${t.slug}/`;
+  const meta = `<link rel="canonical" href="${url}">\n<meta property="og:type" content="website"><meta property="og:site_name" content="DMCATrack"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/assets/og.png"><meta name="twitter:card" content="summary_large_image">\n${common('en')}`;
+  const app = t.tool ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.h1, url, description: t.description, inLanguage: 'en', applicationCategory: 'BusinessApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }).replace(/</g, '\\u003c')}</script>` : '';
+  const form = t.tool ? `<form id="f" data-tool="${t.tool}" class="tf" novalidate><label for="u">Page address<input id="u" name="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="blog.com/post"></label><button class="pri" id="go">${esc(t.go)}</button></form><p class="mut sm">Free, no sign-up. We open the page once and do not store the result.</p><div id="res" aria-live="polite"></div>` : '';
+  out(t.slug + '/index.html', fill(read('tool.html'), { ...t, head: meta + app, tool: form, body: t.body, tools: toolLinks(t.slug) }) .replace('{script}', t.tool ? '<script type="module" src="/assets/tools.js"></script>' : t.script || ''));
+}
 out('app/index.html', fill(read('app.html'), { head: appHead() }));
 // GitHub Pages показує цей файл на будь-яку неіснуючу адресу.
 out('404.html', `<!doctype html>
@@ -58,6 +68,6 @@ ${common('en')}
 </head><body><header class="top wrap"><a class="logo" href="/">DMCA<span>Track</span></a></header>
 <main class="wrap stack" style="padding-block:64px"><h1>Page not found</h1><p>This address does not exist. You can still check a backlink you paid for.</p><div><a class="btn pri" href="/">Check a backlink</a></div><p class="mut"><a href="/uk/" lang="uk">Українською</a> · <a href="/ru/" lang="ru">На русском</a></p></main></body></html>
 `);
-out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'privacy/'].flatMap(p => LANGS.map(l => `<url><loc>${SITE}${home(l)}${p}</loc></url>`)).join('\n')}\n</urlset>\n`);
+out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'privacy/'].flatMap(p => LANGS.map(l => `<url><loc>${SITE}${home(l)}${p}</loc></url>`)).concat(tools.map(t => `<url><loc>${SITE}/${t.slug}/</loc></url>`)).join('\n')}\n</urlset>\n`);
 out('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log('Готово:', LANGS.join(', '));

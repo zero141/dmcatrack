@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{head}}
+<style>
+main{max-width:820px;margin-inline:auto;padding:clamp(32px,5vw,64px) 16px 72px}main h1{font-size:clamp(34px,5.4vw,54px);letter-spacing:-.03em}main h2{font-size:clamp(22px,3vw,28px);margin-top:44px}main h3{margin-top:22px}main p,main ul,main ol,main table{margin-top:12px}.lead{font-size:18px;margin:16px 0 24px!important}
+main ul.t,main ol.t{padding-left:22px;list-style:disc;display:grid;gap:8px;max-width:66ch}main ol.t{list-style:decimal}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}.tf .pri{min-height:46px}@media(max-width:560px){.tf{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:12px;margin-top:20px}.card p,.card ul{margin:0}.card h2{margin:0;font-size:24px}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:0}.facts dt{font-size:13px;color:var(--mut)}.facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.fl{display:flex;flex-wrap:wrap;gap:8px}.fl button{border-color:var(--line);font-weight:600}.fl [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+code{background:var(--zone);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere;font-size:.92em}textarea{margin-top:12px}
+.cta{background:var(--key);color:var(--on-key);border-radius:14px;padding:24px;margin-top:52px;display:grid;gap:14px}.cta h2,.cta p{margin:0}.cta .btn{background:var(--on-key);color:#fff;border-color:var(--on-key)}
+footer .row a{margin-right:18px}
+</style></head><body>
+<header class="top wrap"><a class="logo" href="/">DMCA<span>Track</span></a><span class="sp" style="flex:1"></span><a class="btn plain" href="/app/?lang=en">My links</a><a class="btn" href="/app/?lang=en#signin">Sign in</a></header>
+<main><h1>{{h1}}</h1><p class="lead">{{lead}}</p>{{tool}}
+{{body}}
+<aside class="cta"><h2>{{ctaH}}</h2><p>{{ctaP}}</p><div><a class="btn" href="/app/?lang=en">Track a paid link for free</a></div></aside></main>
+<footer class="wrap"><div class="row"><a href="/">Paid backlink tracker</a>{{tools}}<a href="/privacy/">Privacy</a></div></footer>
+{script}
+</body></html>
