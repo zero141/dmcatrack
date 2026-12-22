@@ -1,4 +1,4 @@
-import { API, api, flag as mem, ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, diff, today, FREE_LINKS, HOUR } from '../assets/core.js';
+import { API, api, flag as mem, ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, diff, proven, today, FREE_LINKS, HOUR } from '../assets/core.js';
 import strings, { letters } from './strings.js';
 import demo from './demo.js';
 
@@ -11,11 +11,13 @@ let T, links = load(), busy = new Set(), F = { tab: 'all', q: '', proj: '', sort
 const fmt = (s, v) => s.replace(/\{(\w)\}/g, (_, k) => v[k]);
 const plural = (n, w) => { const r = new Intl.PluralRules(lang).select(n); return `${n} ${w[r === 'one' ? 0 : r === 'few' ? 1 : 2]}` };
 const loc = l => ({ en: 'en-GB', uk: 'uk-UA', ru: 'ru-RU' })[l || lang];
-const date = (d, l) => new Date(d).toLocaleDateString(loc(l), { day: 'numeric', month: 'short', year: 'numeric' });
+// Дата без часу однакова в усіх поясах, тому рахуємо її в UTC.
+const date = (d, l) => new Date(d).toLocaleDateString(loc(l), { day: 'numeric', month: 'short', year: 'numeric', ...(typeof d === 'number' || d.length === 10 ? { timeZone: 'UTC' } : {}) });
 const money = n => '$' + Number(n || 0).toLocaleString('en-US');
 
 // Стан ссилки
 const host = l => l.url.split('/')[0];
+const name = (l, k) => proven(l.base, k) ? T.k[k] : T.k0[k];
 const isBad = l => !['ok', 'new', 'blocked'].includes(l.kind);
 const needs = l => isBad(l) && !l.claim;
 const left = l => l.guar ? Math.round((Date.parse(l.bought) + l.guar * 864e5 - Date.parse(today())) / 864e5) : null;
@@ -23,8 +25,8 @@ const active = l => left(l) !== null && left(l) >= 0;
 const until = (l, g) => date(Date.parse(l.bought) + l.guar * 864e5, g);
 const unchecked = l => !isBad(l) && !l.pend && (l.kind === 'new' || l.last?.state === 'blocked');
 function status(l) {
-  if (isBad(l)) return { c: l.claim ? 'wait' : 'bad', t: T.k[l.kind], s: l.claim === 'sent' ? T.sent : l.claim === 'fixed' ? T.fixed : '' };
-  if (l.pend) return { c: 'wait', t: T.maybe + T.k[l.pend].toLowerCase(), s: '' };
+  if (isBad(l)) return { c: l.claim ? 'wait' : 'bad', t: name(l, l.kind), s: l.claim === 'sent' ? T.sent : l.claim === 'fixed' ? T.fixed : '' };
+  if (l.pend) return { c: 'wait', t: T.maybe + name(l, l.pend).replace(/^./, c => c.toLowerCase()), s: '' };
   if (unchecked(l)) return { c: 'none', t: l.last ? T.k.blocked : T.k.new, s: '' };
   return { c: 'good', t: T.k.ok, s: '' };
 }
@@ -68,7 +70,7 @@ async function openLogin() {
 }
 function vAccount() {
   return `<h1>${T.account}</h1><div class="stack" style="max-width:640px;margin-top:20px;gap:24px"><dl class="facts" style="margin:0"><div><dt>${T.email}</dt><dd>${esc(me.email)}</dd></div><div><dt>${T.plan}</dt><dd>${T.plans[me.plan]}</dd></div><div><dt>${T.links}</dt><dd class="num">${links.length} / ${me.limit}</dd></div></dl>
-  <p>${T.planP} <a href="${lang === 'en' ? '/' : `/${lang}/`}#pricing">${T.want}</a></p><div class="row"><button data-a="csv">${T.exp}</button><button data-a="logout">${T.out}</button></div>
+  <p>${T.planP} <a href="${lang === 'en' ? '/' : `/${lang}/`}#pricing">${T.want}</a></p><label class="row" style="font-weight:400"><input type="checkbox" id="alerts" style="width:20px;height:20px;min-height:0"${me.alerts ? ' checked' : ''}> ${T.alerts}</label><div class="row"><button data-a="csv">${T.exp}</button><button data-a="logout">${T.out}</button></div>
   <div class="box"><h3>${T.delAcc}</h3><p class="mut">${T.delAccP}</p><div><button data-a="delAcc" class="bad">${T.delAcc}</button></div></div></div>`;
 }
 
@@ -135,7 +137,7 @@ function vLink(l) {
   <p class="brk" style="margin-top:10px"><a target="_blank" rel="noopener noreferrer" href="https://${esc(l.url)}">${esc(l.url)}</a></p>
   <div class="row" style="margin-top:16px"><button data-a="check" ${busy.has(l.id) ? 'disabled' : ''}>${busy.has(l.id) ? fmt(T.checking, { n: '' }) : T.check}</button>${act('edit', T.edit)}${act('del', T.del)}</div>
   <dl class="facts">${facts.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
-  ${(b || l.pend) && T.why[l.pend || l.kind] ? `<p style="margin-bottom:20px;font-size:17px">${T.why[b ? l.kind : l.pend]}</p>` : ''}
+  ${(b || l.pend) && T.why[l.pend || l.kind] ? `<p style="margin-bottom:20px;font-size:17px">${T.why[b ? l.kind : l.pend]}${proven(l.base, b ? l.kind : l.pend) ? '' : ' ' + T.why0}</p>` : ''}
   ${help ? `<div class="${needs(l) ? 'todo' : 'help stack'}">${needs(l) ? `<h2 style="font-size:20px">${T.todo}</h2>` : ''}<p>${help[0]}</p>${help[1] ? `<div class="row">${help[1]}</div>` : ''}</div>` : ''}
   ${l.base || l.cur ? `<div class="two">${snap(l.base, null, T.was)}${l.cur && l.cur.at !== l.base?.at ? snap(l.cur, l.base, T.now) : ''}</div>` : ''}
   ${d ? `<section class="sec"><h2 style="font-size:24px">${T.ch}</h2>${changed ? [[d.added, T.added2, x => `<li>${item(x)}</li>`], [d.removed, T.removed, x => `<li class="was">${item(x)}</li>`], [d.changed, T.changed, ([o, x]) => `<li><span>${esc(x.host)}<br><small><span class="was">${esc(o.anchor || T.noA)} ${esc(o.rel)}</span> → <mark>${esc(x.anchor || T.noA)} ${esc(x.rel)}</mark></small></span></li>`]].filter(x => x[0].length).map(([a, h, f]) => `<div><h3>${h}: ${a.length}</h3><ul class="links" style="margin-top:8px">${a.slice(0, 200).map(f).join('')}</ul></div>`).join('') : `<p class="mut">${T.noCh}</p>`}
@@ -143,12 +145,12 @@ function vLink(l) {
   ${b ? `<section class="sec" id="letter"><h2 style="font-size:24px">${T.letter}</h2><label style="max-width:260px">${T.letterL}<select id="ll">${LANGS.map(x => `<option value="${x}"${x === letterLang() ? ' selected' : ''}>${$('lang').querySelector(`[value=${x}]`).textContent.slice(5)}</option>`).join('')}</select></label><label>${T.letterT}<textarea id="lt" rows="16">${esc(letter(l))}</textarea></label></section>` : ''}`;
 }
 const letterLang = () => mem.get('dmcatrack-letter') || lang;
-const letter = l => { const g = letterLang(); return letters[g]({ ...l, bought: date(l.bought, g), found: date(l.found || Date.now(), g), until: active(l) ? until(l, g) : '', hosts: l.kind === 'neigh' ? [...new Set(diff(l.base, l.cur).added.map(x => x.host))].slice(0, 20) : [] }) };
+const letter = l => { const g = letterLang(); return letters[g]({ ...l, bought: date(l.bought, g), found: date(l.found || new Date().toISOString(), g), first: !proven(l.base, l.kind), until: active(l) ? until(l, g) : '', hosts: l.kind === 'neigh' ? [...new Set(diff(l.base, l.cur).added.map(x => x.host))].slice(0, 20) : [] }) };
 
 // Продавці
 function vSellers() {
   const m = {}; links.filter(l => isBad(l) || l.kind === 'ok').forEach(l => (m[l.seller || ''] ??= []).push(l));
-  const r = Object.entries(m).map(([s, a]) => { const b = a.filter(isBad); return { s, a, b, p: b.length / a.length } }).sort((x, y) => y.p - x.p || y.a.length - x.a.length);
+  const r = Object.entries(m).map(([s, a]) => { const b = a.filter(l => isBad(l) && l.claim !== 'fixed'); return { s, a, b, p: b.length / a.length } }).sort((x, y) => y.p - x.p || y.a.length - x.a.length);
   return `<h1>${T.sellers}</h1><p class="mut" style="margin:10px 0 24px">${T.sellP}</p>${r.map(x => `<div class="sl"><b class="brk">${esc(x.s || T.noSeller)}</b><div><span class="sm">${fmt(T.spoiled, { a: x.b.length, b: x.a.length })}${x.a.length < 3 ? `. <span class="mut">${T.few}</span>` : ''}</span><div class="gb hot"><i style="width:${x.p * 100}%"></i></div></div><span><b class="num">${money(x.b.reduce((a, l) => a + l.price, 0))}</b><br><small class="mut">${T.lostS}</small></span></div>`).join('') || `<p>${T.noData}</p>`}`;
 }
 
@@ -158,9 +160,26 @@ const fields = (l = {}) => `${field('url', l.url, `required inputmode="url" plac
  <div class="g2">${field('price', l.price || '', 'type="number" min="0" step="any" inputmode="decimal"')}${field('guar', l.guar || '', 'type="number" min="0" max="3650" inputmode="numeric"')}${field('bought', l.bought || today(), `type="date" max="${today()}"`)}${field('seller', l.seller, 'list="dls"')}${field('anchor', l.anchor)}${field('proj', l.proj, 'list="dlp"')}</div>
  ${['seller', 'proj'].map((k, i) => `<datalist id="dl${i ? 'p' : 's'}">${[...new Set(links.map(x => x[k]).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`).join('')}`;
 const addForm = () => `<div class="tabs"><button type="button" data-add="one" aria-pressed="${addTab === 'one'}">${T.one}</button><button type="button" data-add="many" aria-pressed="${addTab === 'many'}">${T.many}</button></div>
- <form data-f="add" class="stack" novalidate>${addTab === 'one' ? fields() + `<p class="mut sm">${T.opt}</p>` : `<label for="bulk">${T.bulkP}</label><textarea id="bulk" name="bulk" rows="8" ${noauto} placeholder="blog.com/post, mysite.com, best shoes, 120, LinkBay, 90"></textarea>`}
+ <form data-f="add" class="stack" novalidate>${addTab === 'one' ? fields() + `<p class="mut sm">${T.opt}</p>` : `<label for="bulk">${T.bulkP}</label><textarea id="bulk" name="bulk" rows="8" ${noauto} placeholder="blog.com/post, mysite.com, best shoes, 120, LinkBay, 90, 2026-12-01"></textarea>`}
  <p class="bad" role="alert" data-err></p><div class="row"><button class="pri">${T.saveGo}</button>${links.length ? `<button type="button" class="plain" data-a="close">${T.cancel}</button>` : ''}</div></form>`;
 const norm = o => ({ url: cleanUrl(o.url || ''), tgt: cleanUrl(o.tgt || '').replace(/\/$/, ''), anchor: (o.anchor || '').trim(), seller: (o.seller || '').trim(), proj: (o.proj || '').trim(), price: Math.max(0, parseFloat(String(o.price || '').replace(/[^\d.]/g, '')) || 0), guar: Math.min(3650, Math.max(0, parseInt(o.guar) || 0)), bought: /^\d{4}-\d\d-\d\d$/.test(o.bought || '') ? o.bought : today() });
+// Рядок таблиці: табуляція, крапка з комою або кома, лапки як у CSV.
+function cells(row) {
+  const sep = row.includes('\t') ? '\t' : row.includes(';') ? ';' : ',', out = ['']; let q = false;
+  for (let i = 0; i < row.length; i++) {
+    const c = row[i], n = out.length - 1;
+    if (q) { if (c !== '"') out[n] += c; else if (row[i + 1] === '"') { out[n] += c; i++ } else q = false }
+    else if (c === '"' && !out[n].trim()) { q = true; out[n] = '' } else if (c === sep) out.push(''); else out[n] += c;
+  }
+  return out.map(x => x.trim());
+}
+// 2026-12-01 або 01.12.2026. Порожньо: '', незрозуміло чи в майбутньому: null.
+function isoDate(v) {
+  if (!v) return '';
+  const m = v.match(/^(\d{4})-(\d\d?)-(\d\d?)$/), e = v.match(/^(\d\d?)\.(\d\d?)\.(\d{4})$/), p = m ? [m[1], m[2], m[3]] : e ? [e[3], e[2], e[1]] : null; if (!p) return null;
+  const s = `${p[0]}-${p[1].padStart(2, '0')}-${p[2].padStart(2, '0')}`, d = new Date(s);
+  return isNaN(d) || d.toISOString().slice(0, 10) !== s || s > today() ? null : s;
+}
 function invalid(list) { for (const [i, x] of list.entries()) { if (!isUrl(x.url)) return fmt(T.eUrl, { n: i + 1 }); if (!isUrl(x.tgt)) return fmt(T.eTgt, { n: i + 1 }) } return '' }
 document.addEventListener('submit', e => {
   const f = e.target; if (!f.dataset.f) return; e.preventDefault(); const err = f.querySelector('[data-err]'), o = Object.fromEntries(new FormData(f));
@@ -176,7 +195,10 @@ document.addEventListener('submit', e => {
     if (me) return api('PATCH', '/links/' + l.id, n).then(x => { $('dlg').close(); swap(x); toast(T.saved) }, fail);
     Object.assign(l, n); $('dlg').close(); commit(); return toast(T.saved);
   }
-  const list = (addTab === 'one' ? [o] : (o.bulk || '').split('\n').filter(x => x.trim()).map(x => { const [url, tgt, anchor, price, seller, guar] = x.split(x.includes('\t') ? '\t' : x.includes(';') ? ';' : ','); return { url, tgt, anchor, price, seller, guar } })).map(norm);
+  const raw = (addTab === 'one' ? [o] : (o.bulk || '').split('\n').filter(x => x.trim()).map(x => { const [url, tgt, anchor, price, seller, guar, when] = cells(x); return { url, tgt, anchor, price, seller, guar, bought: isoDate(when) } }));
+  // Без дати покупки відлік гарантії був би вигаданий.
+  const noDate = addTab === 'many' ? raw.findIndex(x => (parseInt(x.guar) > 0 || x.bought === null) && !x.bought) : -1; if (noDate >= 0) return err.textContent = fmt(T.eDate, { n: noDate + 1 });
+  const list = raw.map(norm);
   const bad = list.length ? invalid(list) : fmt(T.eUrl, { n: 1 }); if (bad) return err.textContent = bad;
   const mine = links.filter(l => !l.demo), max = me ? me.limit : FREE_LINKS;
   if (mine.length + list.length > max) { track('limit_hit'); err.innerHTML = `${fmt(T.limit, { n: plural(max, T.l) })} <a href="${lang === 'en' ? '/' : `/${lang}/`}#pricing">${T.want}</a>`; return }
@@ -221,7 +243,7 @@ document.addEventListener('click', async e => {
   else if (a === 'fine') set({ ignore: l.kind, kind: 'ok', found: null, claim: '', base: l.cur?.state === 'ok' ? l.cur : l.base });
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { F.q = e.target.value; $('rows').innerHTML = rows() } });
-document.addEventListener('change', e => { const { id, value } = e.target; if (id === 'proj') F.proj = value; else if (id === 'sort') F.sort = value; else if (id === 'll') mem.set('dmcatrack-letter', value); else return; draw() });
+document.addEventListener('change', e => { const { id, value } = e.target; if (id === 'proj') F.proj = value; else if (id === 'sort') F.sort = value; else if (id === 'alerts') return api('PATCH', '/me', { alerts: e.target.checked }).then(u => { me = u; toast(T.saved) }, x => { draw(); fail(x) }); else if (id === 'll') mem.set('dmcatrack-letter', value); else return; draw() });
 $('lang').onchange = e => { lang = e.target.value; mem.set('dmcatrack-lang', lang); history.replaceState(null, '', location.pathname + location.hash); draw() };
 $('add').onclick = () => links.length ? openAdd() : ($('view').querySelector('input,textarea')?.focus());
 

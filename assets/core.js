@@ -11,11 +11,14 @@ export const cleanUrl = u => u.trim().replace(/^https?:\/\//i, '');
 export const isUrl = u => /^[^\s\/]+\.[^\s\/]{2,}(\/\S*)?$/.test(cleanUrl(u));
 export const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
-export async function ask(url, target) {
+// Сервер зайнятий іншими перевірками: чекаємо й пробуємо ще раз.
+const wait = t => new Promise(r => setTimeout(r, t));
+export async function ask(url, target, tries = 6) {
   let r;
   try {
     r = await fetch(API + '/check', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ url, target }) });
   } catch { throw Error('offline') }
+  if (r.status === 503 && tries) { await wait(3000); return ask(url, target, tries - 1) }
   if (r.status === 429) throw Error('limit');
   if (!r.ok) throw Error('offline');
   return r.json();
@@ -23,13 +26,14 @@ export async function ask(url, target) {
 
 // Запити від імені акаунта: cookie + захист від CSRF.
 const cookie = n => document.cookie.split('; ').find(x => x.startsWith(n + '='))?.slice(n.length + 1);
-export async function api(method, path, body, retry = true) {
+export async function api(method, path, body, retry = true, tries = 6) {
   let r;
   try {
     if (method !== 'GET' && !cookie('XSRF-TOKEN')) await fetch(API + '/sanctum/csrf-cookie', { credentials: 'include' });
     r = await fetch(API + path, { method, credentials: 'include', headers: { accept: 'application/json', 'content-type': 'application/json', 'x-xsrf-token': decodeURIComponent(cookie('XSRF-TOKEN') || '') }, body: body && JSON.stringify(body) });
   } catch { throw Error('offline') }
   if (r.status === 419 && retry) { await fetch(API + '/sanctum/csrf-cookie', { credentials: 'include' }); return api(method, path, body, false) }
+  if (r.status === 503 && tries) { await wait(3000); return api(method, path, body, retry, tries - 1) }
   if (r.status === 204) return null;
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(Error({ 401: 'auth', 404: 'missing', 422: 'invalid', 429: 'limit' }[r.status] || 'offline'), { data });
@@ -60,6 +64,8 @@ export function judge(b, c, t = THRESHOLD) {
   const known = new Set((b.out || []).map(x => x.host));
   return new Set(c.out.map(x => x.host).filter(h => !known.has(h))).size >= t ? 'neigh' : 'ok';
 }
+// Чи бачили ми добрий стан до проблеми. Якщо ні, не можна казати «прибрали» чи «змінили».
+export const proven = (b, k) => ['gone', 'redirect', 'swap'].includes(k) ? !!b?.mine?.length : k === 'noindex' ? !!b && !b.noindex : k === 'nofollow' ? !!b && !nofollow(b) : true;
 export function diff(b, c) {
   const idx = l => { const m = new Map(); (l || []).forEach(x => { const k = x.href ? key(x.href) : x.host + '|' + x.anchor; if (!m.has(k)) m.set(k, x) }); return m };
   const a = idx(b?.out), d = idx(c?.out), r = { added: [], removed: [], changed: [] };
@@ -72,6 +78,7 @@ export function diff(b, c) {
 export function record(l, c, now = Date.now()) {
   l.last = { at: c.at, state: c.state, reason: c.reason || '' };
   if (c.state !== 'ok' && c.state !== 'gone') return;
+  if (l.base && !l.base.mine?.length && c.mine?.length) l.base = null; // ссилка з'явилась пізніше
   if (!l.base && c.state === 'ok') l.base = c;
   l.cur = c;
   let k = judge(l.base || c, c);
