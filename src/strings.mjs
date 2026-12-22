@@ -5,7 +5,7 @@ en: {
   title: 'Paid backlink and guest post tracker | DMCATrack',
   description: 'Track guest posts and paid backlinks: check that each link is live, dofollow and indexable, and see who was added next to it. Free, no sign-up.',
   nav: { label: 'Sections', name: 'Why DMCATrack', how: 'How it works', pricing: 'Pricing', app: 'My links', sign: 'Sign in' },
-  hero: { h1: 'You paid for the backlink. Is it still there?', lead: 'Check any guest post or link insertion in seconds: is your link live, is it dofollow, can Google index the page, and who else was added next to you.' },
+  hero: { h1: 'You paid for the backlink. Is it still there?', lead: 'A tracker for guest posts and paid backlinks. In seconds you see: is your link live, is it dofollow, can Google index the page, and who else was added next to you.' },
   form: { url: 'Page with your backlink', target: 'Your site', go: 'Check the backlink', note: 'Free, no sign-up' },
   ex: { label: 'Example with made-up sites', title: 'Outbound links on the page', a1: 'VPN comparison', a2: 'Virtual private network', a3: 'best online casino', a4: 'instant payday loan', a5: 'crypto in 5 minutes', same: 'Unchanged', new: 'Added later', foot: 'Your link is live, so a simple backlink checker says all is well. Three strangers now share the page with you.' },
   name: { h2: 'Four letters, four ways to lose a paid link', lead: 'Our name is a checklist. Every backlink that goes bad does it in one of these ways.', track: 'We keep the first version of the page, compare it with today and show exactly what moved.' },
@@ -29,7 +29,7 @@ uk: {
   title: 'Трекер гостьових постів і куплених посилань | DMCATrack',
   description: 'Стеж за гостьовими постами й купленими посиланнями: чи стоїть ссилка, чи вона dofollow, чи відкрита для Google і кого додали поруч. Безкоштовно.',
   nav: { label: 'Розділи', name: 'Чому DMCATrack', how: 'Як це працює', pricing: 'Ціни', app: 'Мої ссилки', sign: 'Увійти' },
-  hero: { h1: 'Ти заплатив за ссилку. Вона ще там?', lead: 'Перевір гостьовий пост або вставку за кілька секунд: чи стоїть твоя ссилка, чи вона dofollow, чи бачить сторінку Google і кого ще додали поруч.' },
+  hero: { h1: 'Ти заплатив за посилання. Воно ще там?', lead: 'Трекер куплених посилань і гостьових постів. За кілька секунд покаже, чи стоїть твоя ссилка, чи вона dofollow, чи бачить сторінку Google і кого ще додали поруч.' },
   form: { url: 'Сторінка, де стоїть твоя ссилка', target: 'Твій сайт', go: 'Перевірити ссилку', note: 'Безкоштовно, без реєстрації' },
   ex: { label: 'Приклад, сайти вигадані', title: 'Зовнішні ссилки на сторінці', a1: 'порівняння VPN', a2: 'віртуальна приватна мережа', a3: 'найкращі казино онлайн', a4: 'позика за 5 хвилин', a5: 'крипта x100', same: 'Без змін', new: 'Додали пізніше', foot: 'Твоя ссилка на місці, тож звичайна перевірка беклінків каже «все добре». А поруч уже троє чужих.' },
   name: { h2: 'Чотири літери, чотири способи втратити ссилку', lead: 'Наша назва є чеклистом. Кожна куплена ссилка псується одним із цих способів.', track: 'Відстежуємо: пам’ятаємо першу версію сторінки, порівнюємо з сьогоднішньою і показуємо, що саме змінилось.' },
@@ -53,7 +53,7 @@ ru: {
   title: 'Трекер гостевых постов и купленных ссылок | DMCATrack',
   description: 'Следи за гостевыми постами и купленными ссылками: стоит ли ссылка, dofollow ли она, открыта ли для Google и кого добавили рядом. Бесплатно.',
   nav: { label: 'Разделы', name: 'Почему DMCATrack', how: 'Как это работает', pricing: 'Цены', app: 'Мои ссылки', sign: 'Войти' },
-  hero: { h1: 'Ты заплатил за ссылку. Она ещё там?', lead: 'Проверь гостевой пост или вставку за несколько секунд: стоит ли твоя ссылка, dofollow ли она, видит ли страницу Google и кого ещё добавили рядом.' },
+  hero: { h1: 'Ты заплатил за ссылку. Она ещё там?', lead: 'Трекер купленных ссылок и гостевых постов. За несколько секунд покажет, стоит ли твоя ссылка, dofollow ли она, видит ли страницу Google и кого ещё добавили рядом.' },
   form: { url: 'Страница, где стоит твоя ссылка', target: 'Твой сайт', go: 'Проверить ссылку', note: 'Бесплатно, без регистрации' },
   ex: { label: 'Пример, сайты вымышленные', title: 'Внешние ссылки на странице', a1: 'сравнение VPN', a2: 'виртуальная частная сеть', a3: 'лучшие казино онлайн', a4: 'займ за 5 минут', a5: 'крипта x100', same: 'Без изменений', new: 'Добавили позже', foot: 'Твоя ссылка на месте, и обычная проверка беклинков говорит «всё хорошо». А рядом уже трое чужих.' },
   name: { h2: 'Четыре буквы, четыре способа потерять ссылку', lead: 'Наше название и есть чеклист. Каждая купленная ссылка портится одним из этих способов.', track: 'Отслеживаем: помним первую версию страницы, сравниваем с сегодняшней и показываем, что именно изменилось.' },
@@ -75,21 +75,21 @@ ru: {
 },
 };
 export const privacy = {
-en: { title: 'Privacy | DMCATrack', description: 'What DMCATrack stores, why and for how long.', h1: 'Privacy', upd: 'Updated 22 December 2026', s: [
+en: { title: 'Privacy: what we store and why | DMCATrack', description: 'What DMCATrack stores, why and for how long.', h1: 'Privacy', upd: 'Updated 22 December 2026', s: [
   ['Pages you check', 'We send the page address and your domain to our server, open the page and return the result. A quick check is not saved on the server.'],
   ['Your link list', 'Without an account, links, prices, sellers and results are stored only in your browser. Clear the site data to delete them. If you sign in, we store them on our server, together with up to two compressed copies of each page as evidence, for as long as the account exists.'],
   ['Your account', 'We store your email, or your Google account ID and email if you use Google, and the language. There is no password. A cookie keeps you signed in for 30 days. “Delete account” removes the account, links and copies at once.'],
   ['Your IP address', 'The server keeps a hash of it for about a minute to limit the number of checks.'],
   ['Email', 'If you leave an email, it goes to us through Formspree together with the plan and language you chose. We use it only to tell you that the plan is open. If you have an account, we email you sign-in links and confirmed problems; you can turn the second kind off. Emails are sent through Resend.'],
   ['Analytics', 'Google Analytics counts visits and button presses. It sets cookies. We do not send it the addresses you check. A content blocker turns it off and the site keeps working.']] },
-uk: { title: 'Приватність | DMCATrack', description: 'Що зберігає DMCATrack, навіщо і скільки.', h1: 'Приватність', upd: 'Оновлено 22 грудня 2026', s: [
+uk: { title: 'Приватність: що ми зберігаємо | DMCATrack', description: 'Що зберігає DMCATrack, навіщо і скільки.', h1: 'Приватність', upd: 'Оновлено 22 грудня 2026', s: [
   ['Сторінки, які ти перевіряєш', 'Адреса сторінки й твій домен ідуть на наш сервер, він відкриває сторінку й повертає результат. Швидку перевірку сервер не зберігає.'],
   ['Твій список ссилок', 'Без акаунта ссилки, ціни, продавці й результати лежать лише у твоєму браузері. Щоб їх видалити, очисти дані сайту. Якщо ти ввійшов, ми зберігаємо їх на сервері разом із не більш як двома стиснутими копіями кожної сторінки для доказу, доки існує акаунт.'],
   ['Твій акаунт', 'Зберігаємо пошту, а для входу через Google ще й номер акаунта Google, і мову. Пароля нема. Cookie тримає вхід 30 днів. «Видалити акаунт» одразу стирає акаунт, ссилки й копії.'],
   ['IP-адреса', 'Сервер близько хвилини тримає її хеш, щоб обмежити кількість перевірок.'],
   ['Пошта', 'Якщо ти залишиш пошту, ми отримаємо її через Formspree разом з обраним планом і мовою. Вона потрібна лише для того, щоб написати про відкриття плану. Якщо в тебе є акаунт, ми надсилаємо посилання для входу й листи про підтверджені проблеми, другі можна вимкнути. Листи йдуть через Resend.'],
   ['Аналітика', 'Google Analytics рахує візити й натискання кнопок і ставить cookie. Адреси, які ти перевіряєш, туди не передаємо. Блокувальник її вимикає, сайт працює далі.']] },
-ru: { title: 'Приватность | DMCATrack', description: 'Что хранит DMCATrack, зачем и сколько.', h1: 'Приватность', upd: 'Обновлено 22 декабря 2026', s: [
+ru: { title: 'Приватность: что мы храним | DMCATrack', description: 'Что хранит DMCATrack, зачем и сколько.', h1: 'Приватность', upd: 'Обновлено 22 декабря 2026', s: [
   ['Страницы, которые ты проверяешь', 'Адрес страницы и твой домен уходят на наш сервер, он открывает страницу и возвращает результат. Быструю проверку сервер не сохраняет.'],
   ['Твой список ссылок', 'Без аккаунта ссылки, цены, продавцы и результаты лежат только в твоём браузере. Чтобы их удалить, очисти данные сайта. Если ты вошёл, мы храним их на сервере вместе с не более чем двумя сжатыми копиями каждой страницы для доказательства, пока существует аккаунт.'],
   ['Твой аккаунт', 'Храним почту, а для входа через Google ещё и номер аккаунта Google, и язык. Пароля нет. Cookie держит вход 30 дней. «Удалить аккаунт» сразу стирает аккаунт, ссылки и копии.'],
