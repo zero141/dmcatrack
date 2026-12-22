@@ -16,6 +16,11 @@ ${LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${SITE}${home(x)}$
 <link rel="alternate" hreflang="x-default" href="${SITE}/${path}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="DMCATrack"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.description)}"><meta property="og:url" content="${SITE}${home(l)}${path}"><meta property="og:image" content="${SITE}/assets/og.png"><meta name="twitter:card" content="summary_large_image">
 ${common(l)}`;
+// Лише те, що вже є: назва, мова й безкоштовний план. Рейтингів і відгуків нема, тому й у розмітці їх нема.
+const ld = (l, s) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'WebSite', '@id': SITE + '/#site', name: 'DMCATrack', url: SITE + '/' },
+  { '@type': 'WebApplication', name: 'DMCATrack', url: SITE + home(l), description: s.description, inLanguage: l, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isPartOf: { '@id': SITE + '/#site' }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+] }).replace(/</g, '\\u003c')}</script>`;
 const LANG_WORD = { en: 'Language', uk: 'Мова', ru: 'Язык' };
 const langs = (l, path) => `<select id="lang" class="lang" aria-label="${LANG_WORD[l]}">${LANGS.map(x => `<option value="${x}" lang="${x}" data-href="${home(x)}${path}"${x === l ? ' selected' : ''}>${x === 'uk' ? 'UA' : x.toUpperCase()} · ${NAMES[x]}</option>`).join('')}</select>`;
 const fill = (tpl, v) => tpl.replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
@@ -32,7 +37,7 @@ for (const l of LANGS) for (const set of [strings, privacy]) if (shape(set[l]).j
 const offer = Object.fromEntries(LANGS.map(l => [l, { text: strings[l].offer.text, href: home(l) }]));
 for (const l of LANGS) {
   const s = strings[l];
-  out(home(l).slice(1) + 'index.html', fill(read('landing.html'), { ...s, lang: l, home: home(l), head: head(l, '', s), langs: langs(l, ''),
+  out(home(l).slice(1) + 'index.html', fill(read('landing.html'), { ...s, lang: l, home: home(l), head: head(l, '', s) + '\n' + ld(l, s), langs: langs(l, ''),
     letters: s.letters.map(x => `<li><b aria-hidden="true">${x[0]}</b><h3>${esc(x[1])}</h3><p>${esc(x[2])}</p></li>`).join('\n'),
     steps: s.steps.map(x => `<li><h3>${esc(x[0])}</h3><p class="mut">${esc(x[1])}</p></li>`).join('\n'),
     plans: s.plans.map(p => `<div class="plan"><h3>${esc(p.name)}</h3><div class="p">${p.price} <small>${s.month}</small></div><ul>${p.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${p.id === 'free' ? `<a class="btn pri" href="/app/?lang=${l}">${esc(p.go)}</a>` : `<button type="button" data-plan="${p.id}">${esc(p.go)}</button>`}</div>`).join('\n'),
@@ -43,6 +48,13 @@ for (const l of LANGS) {
     sections: p.s.map(x => `<section class="stack" style="gap:8px"><h2 style="font-size:22px">${esc(x[0])}</h2><p>${esc(x[1])}</p></section>`).join('\n') }));
 }
 out('app/index.html', fill(read('app.html'), { head: appHead() }));
+// GitHub Pages показує цей файл на будь-яку неіснуючу адресу.
+out('404.html', `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | DMCATrack</title><meta name="robots" content="noindex">
+${common('en')}
+</head><body><header class="top wrap"><a class="logo" href="/">DMCA<span>Track</span></a></header>
+<main class="wrap stack" style="padding-block:64px"><h1>Page not found</h1><p>This address does not exist. You can still check a backlink you paid for.</p><div><a class="btn pri" href="/">Check a backlink</a></div><p class="mut"><a href="/uk/" lang="uk">Українською</a> · <a href="/ru/" lang="ru">На русском</a></p></main></body></html>
+`);
 out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'privacy/'].flatMap(p => LANGS.map(l => `<url><loc>${SITE}${home(l)}${p}</loc></url>`)).join('\n')}\n</urlset>\n`);
 out('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log('Готово:', LANGS.join(', '));

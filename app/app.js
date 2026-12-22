@@ -239,11 +239,12 @@ addEventListener('storage', () => { if (!me && !busy.size && !$('dlg').open) { l
 // Код для входу одразу прибираємо з адреси, щоб він не лишився в історії чи аналітиці.
 function route() {
   const h = location.hash;
-  if (/^#(login=|login-failed|signed-in|signin)/.test(h)) history.replaceState(null, '', location.pathname + '#links');
+  if (/^#(login=|login-failed|login-email|signed-in|signin)/.test(h)) history.replaceState(null, '', location.pathname + '#links');
   draw();
   if (h.startsWith('#login=')) { loginToken = h.slice(7); openDlg(`<div class="stack"><h2 style="font-size:28px">${T.hiH}</h2><p>${T.hiP}</p><div><button class="pri" data-a="enter">${T.sign}</button></div></div>`) }
   else if (h === '#signed-in') { track('login_done', { method: 'google' }); enter() }
   else if (h === '#login-failed') toast(T.eLogin);
+  else if (h === '#login-email') { openLogin(); document.querySelector('#dlg [data-err]').textContent = T.eGmail }
   else if (h === '#signin' && !me && !loading) openLogin();
   return h;
 }
