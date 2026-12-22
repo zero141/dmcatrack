@@ -55,6 +55,8 @@ $('f').oninput = () => {
     result.replaceChildren();
   }
 };
+// Стрічка Medium не показує rel і правил для Google: так і кажемо.
+const F = { en: ['not visible in the Medium feed', 'Medium does not let bots open its pages, so we read this post from its public feed. Check nofollow yourself.'], uk: ['у стрічці Medium не видно', 'Medium не пускає ботів на сторінки, тому ми прочитали статтю з його публічної стрічки. Nofollow перевір самостійно.'], ru: ['в ленте Medium не видно', 'Medium не пускает ботов на страницы, поэтому мы прочитали статью из его публичной ленты. Nofollow проверь самостоятельно.'] }[T.lang];
 $('f').onsubmit = async e => {
   e.preventDefault();
   if ($('go').disabled) return;
@@ -89,14 +91,15 @@ function show(url, tgt, c) {
   const others = (c.out || []).filter(x => !ours.has(x.href)), facts = [];
   if (c.status) facts.push([R.code, c.status]);
   if (c.state === 'ok') {
-    if (first) facts.push([R.anchor, first.anchor || R.noAnchor], ['rel', first.rel || '—']);
+    if (first) facts.push([R.anchor, first.anchor || R.noAnchor], ['rel', c.feed ? F[0] : first.rel || 'dofollow']);
     if (c.pageNofollow) facts.push([R.pageRule, 'nofollow']);
-    facts.push([R.google, c.noindex ? R.closed : R.open], [R.others, others.length]);
+    facts.push([R.google, c.feed ? F[0] : c.noindex ? R.closed : R.open], [R.others, others.length]);
   }
   result.innerHTML = `<section class="card" aria-labelledby="check-title">
     <h2 id="check-title" tabindex="-1" class="${cls}">${esc(title)}</h2>
     <p class="mut sm brk">${esc(url)}</p>
     ${c.state === 'blocked' ? `<p>${esc(R.blockedP)}</p>` : ''}
+    ${c.feed ? `<p>${esc(F[1])}</p>` : ''}
     ${c.incomplete ? `<p>${esc(R.incomplete)}</p>` : ''}
     ${facts.length ? `<dl class="facts">${facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${c.moved ? `<p class="sm brk">${esc(R.moved)} ${esc(c.final)}</p>` : ''}
