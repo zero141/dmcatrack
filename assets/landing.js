@@ -11,6 +11,9 @@ if (!pref && want && want !== T.lang) {
   $('hintA').onclick = () => remember(want); $('hintX').onclick = () => { remember(T.lang); $('hint').hidden = true };
 }
 
+// Хто вже ввійшов, тому потрібна лише кнопка в кабінет.
+if (flag.get('dmcatrack-in')) { $('toSign').remove(); $('toApp').className = 'btn' }
+
 // Безкоштовний сервер засинає: будимо його, щойно людина почала заповнювати форму.
 let woken = false;
 $('f').addEventListener('focusin', () => { if (!woken) { woken = true; fetch(API + '/up', { mode: 'no-cors' }).catch(() => {}) } });

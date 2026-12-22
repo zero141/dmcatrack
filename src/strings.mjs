@@ -4,7 +4,7 @@ export const strings = {
 en: {
   title: 'Paid backlink and guest post tracker | DMCATrack',
   description: 'Track guest posts and paid backlinks: check that each link is live, dofollow and indexable, and see who was added next to it. Free, no sign-up.',
-  nav: { label: 'Sections', name: 'Why DMCATrack', how: 'How it works', pricing: 'Pricing', app: 'My links', sign: 'Sign in' },
+  nav: { label: 'Sections', name: 'Why DMCATrack', how: 'How it works', pricing: 'Pricing', app: 'My links', sign: 'Sign in', reg: ' or sign up' },
   hero: { h1: 'You paid for the backlink. Is it still there?', lead: 'A tracker for guest posts and paid backlinks. In seconds you see: is your link live, is it dofollow, can Google index the page, and who else was added next to you.' },
   form: { url: 'Page with your backlink', target: 'Your site', go: 'Check the backlink', note: 'Free, no sign-up' },
   ex: { label: 'Example with made-up sites', title: 'Outbound links on the page', a1: 'VPN comparison', a2: 'Virtual private network', a3: 'best online casino', a4: 'instant payday loan', a5: 'crypto in 5 minutes', same: 'Unchanged', new: 'Added later', foot: 'Your link is live, so a simple backlink checker says all is well. Three strangers now share the page with you.' },
@@ -28,7 +28,7 @@ en: {
 uk: {
   title: 'Трекер гостьових постів і куплених посилань | DMCATrack',
   description: 'Стеж за гостьовими постами й купленими посиланнями: чи стоїть ссилка, чи вона dofollow, чи відкрита для Google і кого додали поруч. Безкоштовно.',
-  nav: { label: 'Розділи', name: 'Чому DMCATrack', how: 'Як це працює', pricing: 'Ціни', app: 'Мої ссилки', sign: 'Увійти' },
+  nav: { label: 'Розділи', name: 'Чому DMCATrack', how: 'Як це працює', pricing: 'Ціни', app: 'Мої ссилки', sign: 'Увійти', reg: ' або зареєструватись' },
   hero: { h1: 'Ти заплатив за посилання. Воно ще там?', lead: 'Трекер куплених посилань і гостьових постів. За кілька секунд покаже, чи стоїть твоя ссилка, чи вона dofollow, чи бачить сторінку Google і кого ще додали поруч.' },
   form: { url: 'Сторінка, де стоїть твоя ссилка', target: 'Твій сайт', go: 'Перевірити ссилку', note: 'Безкоштовно, без реєстрації' },
   ex: { label: 'Приклад, сайти вигадані', title: 'Зовнішні ссилки на сторінці', a1: 'порівняння VPN', a2: 'віртуальна приватна мережа', a3: 'найкращі казино онлайн', a4: 'позика за 5 хвилин', a5: 'крипта x100', same: 'Без змін', new: 'Додали пізніше', foot: 'Твоя ссилка на місці, тож звичайна перевірка беклінків каже «все добре». А поруч уже троє чужих.' },
@@ -52,7 +52,7 @@ uk: {
 ru: {
   title: 'Трекер гостевых постов и купленных ссылок | DMCATrack',
   description: 'Следи за гостевыми постами и купленными ссылками: стоит ли ссылка, dofollow ли она, открыта ли для Google и кого добавили рядом. Бесплатно.',
-  nav: { label: 'Разделы', name: 'Почему DMCATrack', how: 'Как это работает', pricing: 'Цены', app: 'Мои ссылки', sign: 'Войти' },
+  nav: { label: 'Разделы', name: 'Почему DMCATrack', how: 'Как это работает', pricing: 'Цены', app: 'Мои ссылки', sign: 'Войти', reg: ' или зарегистрироваться' },
   hero: { h1: 'Ты заплатил за ссылку. Она ещё там?', lead: 'Трекер купленных ссылок и гостевых постов. За несколько секунд покажет, стоит ли твоя ссылка, dofollow ли она, видит ли страницу Google и кого ещё добавили рядом.' },
   form: { url: 'Страница, где стоит твоя ссылка', target: 'Твой сайт', go: 'Проверить ссылку', note: 'Бесплатно, без регистрации' },
   ex: { label: 'Пример, сайты вымышленные', title: 'Внешние ссылки на странице', a1: 'сравнение VPN', a2: 'виртуальная частная сеть', a3: 'лучшие казино онлайн', a4: 'займ за 5 минут', a5: 'крипта x100', same: 'Без изменений', new: 'Добавили позже', foot: 'Твоя ссылка на месте, и обычная проверка беклинков говорит «всё хорошо». А рядом уже трое чужих.' },
