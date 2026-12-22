@@ -1,4 +1,4 @@
-import { API, api, flag as mem, ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, diff, proven, today, FREE_LINKS, HOUR } from '../assets/core.js';
+import { API, api, cell, flag as mem, ask, esc, track, isUrl, cleanUrl, load, save, newLink, record, diff, proven, today, FREE_LINKS, HOUR } from '../assets/core.js';
 import strings, { letters } from './strings.js';
 import demo from './demo.js';
 
@@ -250,9 +250,7 @@ const openDlg = html => { $('dlg').innerHTML = html; if (!$('dlg').open) $('dlg'
 const openAdd = () => openDlg(`<div class="stack"><h2 style="font-size:26px">${T.add}</h2>${addForm()}</div>`);
 
 function csv() {
-  // Excel сприймає формулу й після іншого роздільника, тому їх прибираємо, а кожне поле беремо в лапки.
-  const c = v => `"${String(v ?? '').replace(/[\r\n\t;|]+/g, ' ').replace(/^(?=\s*[=+\-@])/, "'").replace(/"/g, '""')}"`;
-  const text = '\ufeff' + [['Page', 'Site', 'Anchor', 'Price', 'Seller', 'Guarantee days', 'Bought', 'Project', 'Status', 'Checked'], ...links.map(l => ['https://' + l.url, l.tgt, l.anchor, l.price, l.seller, l.guar, l.bought, l.proj, status(l).t, l.last?.at || ''])].map(r => r.map(c).join(',')).join('\r\n');
+  const text = '\ufeff' + [['Page', 'Site', 'Anchor', 'Price', 'Seller', 'Guarantee days', 'Bought', 'Project', 'Status', 'Checked'], ...links.map(l => ['https://' + l.url, l.tgt, l.anchor, l.price, l.seller, l.guar, l.bought, l.proj, status(l).t, l.last?.at || ''])].map(r => r.map(cell).join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = `dmcatrack-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
 }
 

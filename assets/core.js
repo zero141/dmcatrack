@@ -6,6 +6,8 @@ export const HOUR = 36e5;
 const KEY = 'dmcatrack-2', OLD_KEY = 'dmcatrack-own-1';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// Клітинка для Excel: без зайвих роздільників, у лапках, а формулу з чужої сторінки знешкоджено.
+export const cell = v => `"${String(v ?? '').replace(/[\r\n\t;|]+/g, ' ').replace(/^(?=[\s"']*[=+\-@])/, "'").replace(/"/g, '""')}"`;
 export const track = (name, data = {}) => { try { window.gtag?.('event', name, data) } catch {} };
 export const cleanUrl = u => u.trim().replace(/^https?:\/\//i, '');
 export const isUrl = u => /^[^\s\/]+\.[^\s\/]{2,}(\/\S*)?$/.test(cleanUrl(u));

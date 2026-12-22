@@ -1,4 +1,4 @@
-import { API, ask, esc, track, isUrl, cleanUrl } from './core.js';
+import { API, ask, cell, esc, track, isUrl, cleanUrl } from './core.js';
 const $ = i => document.getElementById(i), f = $('f'), tool = f.dataset.tool;
 let woken = false;
 f.addEventListener('focusin', () => { if (!woken) { woken = true; fetch(API + '/up', { mode: 'no-cors' }).catch(() => {}) } });
@@ -33,8 +33,7 @@ function list(c) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.s) { show = b.dataset.s; n = 100; draw(); $('res').querySelector(`[data-s=${show}]`).focus() }
     else if ('more' in b.dataset) { n += 100; draw() }
-    // Таблиця для Excel: формулу з чужої сторінки не пускаємо.
-    else { const t = v => String(v).replace(/[\t\r\n]+/g, ' ').replace(/^(?=\s*[=+\-@])/, "'"); try { await navigator.clipboard.writeText(['URL\tDomain\tAnchor\tType', ...pick().map(x => [x.href, x.host, x.anchor, x.m.join(', ') || 'dofollow'].map(t).join('\t'))].join('\n')); $('cd').textContent = 'Copied. Paste it into a spreadsheet.'; track('tool_copy', { tool }) } catch { $('cd').textContent = 'The browser did not allow copying.' } }
+    else { try { await navigator.clipboard.writeText(['URL\tDomain\tAnchor\tType', ...pick().map(x => [x.href, x.host, x.anchor, x.m.join(', ') || 'dofollow'].map(cell).join('\t'))].join('\n')); $('cd').textContent = 'Copied. Paste it into a spreadsheet.'; track('tool_copy', { tool }) } catch { $('cd').textContent = 'The browser did not allow copying.' } }
   };
   draw();
 }
