@@ -28,7 +28,7 @@ const langs = (l, path) => `<select id="lang" class="lang" aria-label="${LANG_WO
 const fill = (tpl, v) => tpl.replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
   const r = k.split('.').reduce((o, p) => o?.[p], v);
   if (typeof r !== 'string') throw Error('Нема тексту: ' + k);
-  return ['head', 'langs', 'letters', 'steps', 'plans', 'faqs', 'json', 'sections'].includes(k) ? r : esc(r);
+  return ['head', 'langs', 'letters', 'uses', 'steps', 'plans', 'faqs', 'json', 'sections'].includes(k) ? r : esc(r);
 });
 const out = (file, text) => { mkdirSync(new URL('./' + file.replace(/[^/]*$/, ''), import.meta.url), { recursive: true }); writeFileSync(new URL('./' + file, import.meta.url), text) };
 const read = f => readFileSync(new URL('./src/' + f, import.meta.url), 'utf8');
@@ -41,6 +41,7 @@ for (const l of LANGS) {
   const s = strings[l];
   out(home(l).slice(1) + 'index.html', fill(read('landing.html'), { ...s, lang: l, home: home(l), head: head(l, '', s) + '\n' + ld(l, s), langs: langs(l, ''),
     letters: s.letters.map(x => `<li><b aria-hidden="true">${x[0]}</b><h3>${esc(x[1])}</h3><p>${esc(x[2])}</p></li>`).join('\n'),
+    uses: s.uses.map(x => `<li><h3>${esc(x[0])}</h3><p class="mut">${esc(x[1])}</p></li>`).join('\n'),
     steps: s.steps.map(x => `<li><h3>${esc(x[0])}</h3><p class="mut">${esc(x[1])}</p></li>`).join('\n'),
     plans: s.plans.map(p => `<div class="plan"><h3>${esc(p.name)}</h3><div class="p">${p.price} <small>${s.month}</small></div><ul>${p.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${p.id === 'free' ? `<a class="btn pri" href="/app/?lang=${l}">${esc(p.go)}</a>` : `<button type="button" data-plan="${p.id}">${esc(p.go)}</button>`}</div>`).join('\n'),
     faqs: s.faqs.map(x => `<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('\n'),
