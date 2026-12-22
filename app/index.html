@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMCATrack</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(/assets/manrope-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(/assets/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1317);--ink:light-dark(#101418,#f1f3f5);--mut:light-dark(#56616d,#a3aeba);--line:light-dark(#d9dee3,#2d353e);--zone:light-dark(#f4f5f7,#171c22);--key:#ffd84a;--on-key:#101418;--mark:light-dark(#ffe88a,#5c4a00);--bad:light-dark(#b9201a,#ff8a82);--badbg:light-dark(#fdeceb,#3a1c1a);--good:light-dark(#17693a,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance;letter-spacing:-.02em}h2{font-size:clamp(27px,3.6vw,40px)}h3{font-size:19px;letter-spacing:0;line-height:1.3}
+p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}ul,ol{margin:0;padding:0;list-style:none}[hidden]{display:none!important}
+.mut{color:var(--mut)}.sm{font-size:14px}.bad{color:var(--bad)}.good{color:var(--good)}.brk{overflow-wrap:anywhere}.num{font-variant-numeric:tabular-nums}
+.wrap{padding-inline:max(16px,calc((100% - 1200px)/2))}.band{padding-block:clamp(48px,7vw,96px)}.zone{background:var(--zone)}
+button,.btn,input,select,textarea{font:inherit;color:inherit;border-radius:8px}
+button,.btn{min-height:44px;padding:9px 18px;border:1px solid var(--ink);background:none;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:hover,.btn:hover{background:var(--zone)}.pri,.pri:hover{background:var(--ink);color:var(--bg)}.pri:hover{opacity:.88}button:disabled{opacity:.5;cursor:default}
+.plain{border-color:transparent;padding-inline:10px}
+input,select,textarea{font-size:16px;min-height:46px;padding:9px 12px;border:1px solid light-dark(#8d98a4,#56616d);background:var(--bg);width:100%}textarea{line-height:1.5;resize:vertical}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}:focus-visible{outline:3px solid var(--key);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stack{display:grid;gap:16px;align-content:start}
+mark{background:var(--mark);color:inherit;padding:1px 5px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px;padding-block:10px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none;min-height:44px;display:flex;align-items:center}.logo span{background:var(--key);color:var(--on-key);padding:0 5px;margin-left:2px;border-radius:4px}
+.top nav{display:flex;gap:20px;flex:1}.top nav a{color:var(--mut);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;white-space:nowrap}.top nav a:hover,.top nav a[aria-current]{color:var(--ink)}.top nav a[aria-current]{box-shadow:inset 0 -3px var(--ink)}
+.lang{width:auto;border-color:var(--line);min-height:44px;font-weight:600}
+@media(max-width:760px){.top{column-gap:8px}.top nav{order:3;flex-basis:100%;overflow-x:auto}.top nav.sec{display:none}.top .sp{flex:1}.top .btn,.top button{padding-inline:12px}.lang{width:72px;padding-inline:10px 2px}.wide{display:none}}
+footer{border-top:1px solid var(--line);padding-block:28px}footer a{min-height:44px;display:inline-flex;align-items:center}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(640px,calc(100% - 24px));padding:24px;max-height:92vh;overflow:auto}dialog::backdrop{background:#0009}
+.links{font-size:14px}.links li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.links small{color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#add{gap:.28em}
+</style>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0PYMB2RCR5');addEventListener('load',()=>setTimeout(()=>{const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-0PYMB2RCR5';s.async=true;document.head.append(s)},1500))</script>
+<link rel="stylesheet" href="/app/app.css">
+</head><body>
+<header class="top wrap"><a class="logo" id="logo" href="/">DMCA<span>Track</span></a><nav id="nav"></nav><span class="sp"></span>
+<select id="lang" class="lang" aria-label="Language"><option value="en" lang="en">EN · English</option><option value="uk" lang="uk">UA · Українська</option><option value="ru" lang="ru">RU · Русский</option></select><button class="pri" id="add"></button></header>
+<main class="wrap" id="view"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden><span></span><button class="plain" hidden></button></div>
+<noscript><p class="wrap">JavaScript is required.</p></noscript>
+<script type="module" src="/app/app.js"></script>
+</body></html>

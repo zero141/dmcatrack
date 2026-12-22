@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Перевірка куплених посилань і беклінків | DMCATrack</title>
+<meta name="description" content="Перевір, чи стоїть куплена ссилка, чи вона dofollow, чи відкрита сторінка для Google і які чужі посилання додали поруч. Безкоштовно, без реєстрації.">
+<link rel="canonical" href="https://dmcatrack.com/uk/">
+<link rel="alternate" hreflang="en" href="https://dmcatrack.com/">
+<link rel="alternate" hreflang="uk" href="https://dmcatrack.com/uk/">
+<link rel="alternate" hreflang="ru" href="https://dmcatrack.com/ru/">
+<link rel="alternate" hreflang="x-default" href="https://dmcatrack.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="DMCATrack"><meta property="og:title" content="Перевірка куплених посилань і беклінків | DMCATrack"><meta property="og:description" content="Перевір, чи стоїть куплена ссилка, чи вона dofollow, чи відкрита сторінка для Google і які чужі посилання додали поруч. Безкоштовно, без реєстрації."><meta property="og:url" content="https://dmcatrack.com/uk/"><meta property="og:image" content="https://dmcatrack.com/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(/assets/manrope-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(/assets/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1317);--ink:light-dark(#101418,#f1f3f5);--mut:light-dark(#56616d,#a3aeba);--line:light-dark(#d9dee3,#2d353e);--zone:light-dark(#f4f5f7,#171c22);--key:#ffd84a;--on-key:#101418;--mark:light-dark(#ffe88a,#5c4a00);--bad:light-dark(#b9201a,#ff8a82);--badbg:light-dark(#fdeceb,#3a1c1a);--good:light-dark(#17693a,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;text-wrap:balance;letter-spacing:-.02em}h2{font-size:clamp(27px,3.6vw,40px)}h3{font-size:19px;letter-spacing:0;line-height:1.3}
+p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}ul,ol{margin:0;padding:0;list-style:none}[hidden]{display:none!important}
+.mut{color:var(--mut)}.sm{font-size:14px}.bad{color:var(--bad)}.good{color:var(--good)}.brk{overflow-wrap:anywhere}.num{font-variant-numeric:tabular-nums}
+.wrap{padding-inline:max(16px,calc((100% - 1200px)/2))}.band{padding-block:clamp(48px,7vw,96px)}.zone{background:var(--zone)}
+button,.btn,input,select,textarea{font:inherit;color:inherit;border-radius:8px}
+button,.btn{min-height:44px;padding:9px 18px;border:1px solid var(--ink);background:none;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:hover,.btn:hover{background:var(--zone)}.pri,.pri:hover{background:var(--ink);color:var(--bg)}.pri:hover{opacity:.88}button:disabled{opacity:.5;cursor:default}
+.plain{border-color:transparent;padding-inline:10px}
+input,select,textarea{font-size:16px;min-height:46px;padding:9px 12px;border:1px solid light-dark(#8d98a4,#56616d);background:var(--bg);width:100%}textarea{line-height:1.5;resize:vertical}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}:focus-visible{outline:3px solid var(--key);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stack{display:grid;gap:16px;align-content:start}
+mark{background:var(--mark);color:inherit;padding:1px 5px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 22px;padding-block:10px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none;min-height:44px;display:flex;align-items:center}.logo span{background:var(--key);color:var(--on-key);padding:0 5px;margin-left:2px;border-radius:4px}
+.top nav{display:flex;gap:20px;flex:1}.top nav a{color:var(--mut);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;white-space:nowrap}.top nav a:hover,.top nav a[aria-current]{color:var(--ink)}.top nav a[aria-current]{box-shadow:inset 0 -3px var(--ink)}
+.lang{width:auto;border-color:var(--line);min-height:44px;font-weight:600}
+@media(max-width:760px){.top{column-gap:8px}.top nav{order:3;flex-basis:100%;overflow-x:auto}.top nav.sec{display:none}.top .sp{flex:1}.top .btn,.top button{padding-inline:12px}.lang{width:72px;padding-inline:10px 2px}.wide{display:none}}
+footer{border-top:1px solid var(--line);padding-block:28px}footer a{min-height:44px;display:inline-flex;align-items:center}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(640px,calc(100% - 24px));padding:24px;max-height:92vh;overflow:auto}dialog::backdrop{background:#0009}
+.links{font-size:14px}.links li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.links small{color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#add{gap:.28em}
+</style>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0PYMB2RCR5');addEventListener('load',()=>setTimeout(()=>{const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-0PYMB2RCR5';s.async=true;document.head.append(s)},1500))</script>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start;padding-block:clamp(36px,5vw,72px)}
+.hero h1{font-size:clamp(36px,5.6vw,64px);letter-spacing:-.035em;line-height:1.02}.hero .lead{font-size:clamp(17px,1.5vw,19px);margin:20px 0 26px;max-width:54ch}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.f2{display:grid;gap:14px}
+.sheet{border:1px solid var(--line);border-radius:12px;overflow:hidden}.sheet header{background:var(--zone);padding:14px 18px;border-bottom:1px solid var(--line)}.sheet .links{padding:0 18px}.sheet .links li:first-child{border:0}.sheet footer{padding:14px 18px;background:var(--zone)}
+.sheet li.new{background:var(--mark);margin-inline:-18px;padding-inline:18px;border-color:transparent}
+.res{display:grid;gap:14px;margin-top:18px}.card{border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px}.card h3{font-size:22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:12px;margin:0}.facts dt{font-size:13px;color:var(--mut)}.facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+.name{background:var(--key);color:var(--on-key)}.name p{max-width:58ch}.ltr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(24px,4vw,48px);border-top:2px solid var(--on-key)}
+.ltr>li{padding:18px 20px 0 0}.ltr>li+li{padding-left:20px;border-left:2px solid var(--on-key)}.ltr b{display:block;font-size:clamp(88px,15vw,204px);line-height:.86;letter-spacing:-.06em;font-weight:800}.ltr h3{font-size:22px;margin:16px 0 8px}.ltr p{font-size:15px}
+.trk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:end;margin-top:36px;padding-top:22px;border-top:2px solid var(--on-key)}.trk b{font-size:clamp(56px,9vw,120px);line-height:.9;letter-spacing:-.05em;font-weight:800}
+@media(max-width:860px){.ltr{grid-template-columns:minmax(0,1fr)}.ltr>li,.ltr>li+li{display:grid;grid-template-columns:92px minmax(0,1fr);padding:16px 0;border-left:0;border-bottom:2px solid var(--on-key)}.ltr b{font-size:88px;grid-row:1/3}.ltr h3{margin:0 0 4px}.trk{border-top:0;margin-top:0;grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;margin-top:32px}.steps li{border-top:3px solid var(--ink);padding-top:16px}.steps p{margin-top:8px}
+.soon{margin-top:44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 40px;border-top:1px solid var(--line);padding-top:24px}@media(max-width:700px){.soon{grid-template-columns:minmax(0,1fr)}}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:32px}.plan{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:14px;grid-template-rows:auto auto 1fr auto}.plan .p{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1}.plan .p small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--mut)}.plan li{padding:6px 0;border-top:1px solid var(--line)}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 48px}@media(max-width:800px){.faq{grid-template-columns:minmax(0,1fr)}}.faq details{border-top:1px solid var(--line)}.faq summary{font-size:17px;padding:16px 0}.faq details p{padding-bottom:18px;color:var(--mut)}
+#hint{background:var(--zone);padding-block:6px}
+</style></head><body>
+<div id="hint" class="wrap" hidden><div class="row sm"><a id="hintA" class="btn plain" href="#"></a><button id="hintX" class="plain" aria-label="×">×</button></div></div>
+<header class="top wrap"><a class="logo" href="/uk/">DMCA<span>Track</span></a>
+<nav class="sec" aria-label="Розділи"><a href="#name">Чому DMCATrack</a><a href="#how">Як це працює</a><a href="#pricing">Ціни</a></nav>
+<span class="sp"></span><select id="lang" class="lang" aria-label="Мова"><option value="en" lang="en" data-href="/">EN · English</option><option value="uk" lang="uk" data-href="/uk/" selected>UA · Українська</option><option value="ru" lang="ru" data-href="/ru/">RU · Русский</option></select><a class="btn" href="/app/?lang=uk">Мої ссилки</a></header>
+<main>
+<section class="wrap hero">
+ <div><h1>Ти заплатив за ссилку. Вона ще там?</h1><p class="lead">Перевір гостьовий пост або вставку за кілька секунд: чи стоїть твоя ссилка, чи вона dofollow, чи бачить сторінку Google і кого ще додали поруч.</p>
+  <form id="f" class="f2" novalidate>
+   <label for="u">Сторінка, де стоїть твоя ссилка<input id="u" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="blog.com/best-vpn"></label>
+   <label for="t">Твій сайт<input id="t" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="mysite.com"></label>
+   <div class="row"><button class="pri" id="go">Перевірити ссилку</button><span class="mut sm">Безкоштовно, без реєстрації</span></div>
+  </form>
+  <div class="res" id="res" aria-live="polite"></div>
+ </div>
+ <figure class="sheet" style="margin:0" aria-label="Приклад, сайти вигадані"><header><strong>Зовнішні ссилки на сторінці</strong><div class="mut sm">Приклад, сайти вигадані</div></header>
+  <ul class="links">
+   <li><span>mysite.com<br><small>порівняння VPN</small></span><span class="good">Без змін</span></li>
+   <li><span>wikipedia.org<br><small>віртуальна приватна мережа</small></span><span class="mut">Без змін</span></li>
+   <li class="new"><span>lucky-spin.example<br><small style="color:inherit">найкращі казино онлайн</small></span><strong>Додали пізніше</strong></li>
+   <li class="new"><span>fast-loans.example<br><small style="color:inherit">позика за 5 хвилин</small></span><strong>Додали пізніше</strong></li>
+   <li class="new"><span>coin-x100.example<br><small style="color:inherit">крипта x100</small></span><strong>Додали пізніше</strong></li>
+  </ul><footer style="border-top:1px solid var(--line)"><p>Твоя ссилка на місці, тож звичайна перевірка беклінків каже «все добре». А поруч уже троє чужих.</p></footer></figure>
+</section>
+<section class="name band wrap" id="name"><h2>Чотири літери, чотири способи втратити ссилку</h2><p style="margin-top:14px">Наша назва є чеклистом. Кожна куплена ссилка псується одним із цих способів.</p>
+ <ul class="ltr"><li><b aria-hidden="true">D</b><h3>Dropped: прибрали</h3><p>Ссилка зникла, сторінка віддає 404 або перекидає в інше місце.</p></li>
+<li><b aria-hidden="true">M</b><h3>Modified: змінили</h3><p>Сторінка та сама, а умови інші: nofollow, noindex, новий анкор або твій анкор веде на чужий сайт.</p></li>
+<li><b aria-hidden="true">C</b><h3>Crowded: засмітили</h3><p>Після оплати поруч з’явились ссилки на казино, крипту й позики.</p></li>
+<li><b aria-hidden="true">A</b><h3>Abandoned: покинули</h3><p>Сайт більше не веде на цю статтю, і до неї ніхто не доходить. Цю перевірку ми зараз робимо.</p></li></ul>
+ <div class="trk"><b>Track</b><p style="font-size:18px;font-weight:600">Відстежуємо: пам’ятаємо першу версію сторінки, порівнюємо з сьогоднішньою і показуємо, що саме змінилось.</p></div></section>
+<section class="band wrap" id="how"><h2>Від покупки до заміни</h2><ol class="steps"><li><h3>Збережи ссилку в перший день</h3><p class="mut">Додай сторінку, свій сайт, ціну, продавця і строк гарантії. Ми запишемо всі зовнішні ссилки на сторінці.</p></li>
+<li><h3>Порівнюй коли завгодно</h3><p class="mut">Одна кнопка показує, що додали, прибрали чи змінили. Проблему рахуємо лише після другої перевірки через годину.</p></li>
+<li><h3>Вимагай заміну, поки діє гарантія</h3><p class="mut">Видно, скільки днів лишилось. Лист продавцю з датами й фактами вже готовий.</p></li></ol>
+ <div class="soon"><h3>Що буде далі</h3><p class="mut">Перевірки за розкладом, сповіщення в Telegram, акаунт для всіх пристроїв і сторінка доказу для продавця. Поки перевірку запускаєш ти сам, а список зберігається в цьому браузері.</p></div></section>
+<section class="band wrap zone" id="pricing"><h2>Ціни</h2><p class="mut" style="margin-top:12px">Безкоштовний план працює вже зараз. Платні відкриємо незабаром: обери свій, і ми напишемо тобі першому.</p><div class="plans"><div class="plan"><h3>Безкоштовно</h3><div class="p">$0 <small>на місяць</small></div><ul><li>До 25 ссилок</li><li>Перевірка за кнопкою</li><li>Відлік гарантії</li><li>Лист продавцю</li></ul><a class="btn pri" href="/app/?lang=uk">Відкрити мої ссилки</a></div>
+<div class="plan"><h3>Соло</h3><div class="p">$19 <small>на місяць</small></div><ul><li>До 300 ссилок</li><li>Автоматична перевірка щотижня</li><li>Сповіщення в Telegram</li><li>Сторінка доказу для продавця</li></ul><button type="button" data-plan="Solo">Хочу Соло</button></div>
+<div class="plan"><h3>Агенція</h3><div class="p">$49 <small>на місяць</small></div><ul><li>До 2000 ссилок</li><li>Усе з плану Соло</li><li>Проєкт на кожного клієнта</li><li>Звіти клієнтам</li></ul><button type="button" data-plan="Agency">Хочу Агенцію</button></div></div></section>
+<section class="band wrap faq"><h2>Питання</h2><div><details><summary>Як перевірити, чи стоїть беклінк?</summary><p>Встав адресу сторінки й свій домен у форму вгорі. Ми відкриємо сторінку, знайдемо ссилки на твій домен і покажемо анкор, rel, стан індексації та всі інші зовнішні ссилки.</p></details>
+<details><summary>Що, коли сайт блокує ботів?</summary><p>Побачиш «Не вдалось перевірити», а не «прибрали». Лише коди 404 і 410 означають, що сторінки нема.</p></details>
+<details><summary>Чи можна закрити сторінку від Google непомітно?</summary><p>Так. Сервер може віддавати заголовок X-Robots-Tag: noindex, якого не видно в коді сторінки. Ми читаємо і заголовок, і метатег.</p></details>
+<details><summary>Чи дізнається продавець, що я перевіряю?</summary><p>Ми продавцям не пишемо. Наш бот видно в журналі сервера, як і будь-який інший, але без твого імені.</p></details>
+<details><summary>Продавець прибрав мою ссилку. Що робити?</summary><p>Збережи докази, перевір строк гарантії та попроси повернути ссилку, дати рівноцінну заміну або гроші. У листі з розділу «Мої ссилки» вже є дати й опис зміни.</p></details>
+<details><summary>Чи зберігаєте ви сторінки, які я перевіряю?</summary><p>Після швидкої перевірки ні. Результат лишається, тільки коли ти зберігаєш ссилку, і поки що він живе у твоєму браузері.</p></details></div></section>
+</main>
+<footer class="wrap"><div class="row" style="justify-content:space-between"><span><strong>DMCATrack</strong> <span class="mut">Dropped, Modified, Crowded, Abandoned. Tracked.</span></span><a href="/uk/privacy/">Приватність</a></div></footer>
+<dialog id="dlg" aria-labelledby="dT"><form id="lead" class="stack" action="https://formspree.io/f/xnjrykzg" method="POST"><h2 id="dT" style="font-size:28px">Цей план відкриємо незабаром</h2><p>Залиш пошту. Напишемо один раз, коли ним можна буде користуватись.</p>
+<input type="hidden" name="plan" id="plan"><input type="hidden" name="lang" value="uk"><label for="em">Пошта<input id="em" type="email" name="email" required autocomplete="email"></label>
+<div class="row"><button class="pri">Напишіть, коли відкриєте</button><button type="button" id="dX" class="plain">Закрити</button></div><p id="lm" role="status"></p></form></dialog>
+<script type="application/json" id="T">{"lang":"uk","res":{"wait":"Відкриваємо сторінку, до 15 секунд","badUrl":"Потрібна публічна адреса сторінки, наприклад blog.com/post","badTarget":"Потрібен твій домен, наприклад mysite.com","limit":"Забагато перевірок. Спробуй за хвилину.","offline":"Сервер перевірки не відповів. Спробуй трохи пізніше.","noStore":"Браузер не дає зберегти. Вимкни приватний режим і спробуй ще раз.","gone":"Сторінки більше нема","blocked":"Не вдалось перевірити","blockedP":"Сайт не дав нашому боту прочитати сторінку. Це не означає, що ссилка зникла: відкрий сторінку сам.","opens":"Сторінка відкривається","none":"Твоєї ссилки тут нема","noindex":"Ссилка стоїть, але сторінка закрита від Google","nofollow":"Ссилка стоїть, але з nofollow","found":"Твоя ссилка на місці","code":"Код відповіді","anchor":"Анкор","noAnchor":"Без тексту","google":"Індексація в Google","open":"Дозволена","closed":"Закрита (noindex)","others":"Інші зовнішні ссилки","moved":"Сторінка перекидає на","list":"Показати інші зовнішні ссилки","keep":"Зберегти й стежити","keepP":"Запам’ятає сьогоднішню версію для порівняння","addTarget":"Додай свій сайт, щоб побачити ссилку, анкор і rel."},"lead":{"h2":"Цей план відкриємо незабаром","p":"Залиш пошту. Напишемо один раз, коли ним можна буде користуватись.","email":"Пошта","go":"Напишіть, коли відкриєте","close":"Закрити","ok":"Записали. Напишемо тобі.","fail":"Не вдалось надіслати. Спробуй ще раз."},"offer":{"en":{"text":"Continue in English","href":"/"},"uk":{"text":"Читати українською","href":"/uk/"},"ru":{"text":"Читать на русском","href":"/ru/"}}}</script>
+<script type="module" src="/assets/landing.js"></script>
+</body></html>

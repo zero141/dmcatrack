@@ -1,0 +1,46 @@
+// node build.mjs: збирає сторінки з src/ у корінь. Без залежностей. Результат комітимо, GitHub Pages віддає його як є.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { strings, privacy } from './src/strings.mjs';
+
+const SITE = 'https://dmcatrack.com', NAMES = { en: 'English', uk: 'Українська', ru: 'Русский' }, LANGS = Object.keys(NAMES);
+const home = l => l === 'en' ? '/' : `/${l}/`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Аналітика чекає завантаження сторінки, щоб не гальмувати перший показ.
+const GA = `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0PYMB2RCR5');addEventListener('load',()=>setTimeout(()=>{const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-0PYMB2RCR5';s.async=true;document.head.append(s)},1500))</script>`;
+const css = readFileSync(new URL('./assets/site.css', import.meta.url), 'utf8').trim();
+const common = l => `<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">\n${(l === 'en' ? ['latin'] : ['latin', 'cyrillic']).map(x => `<link rel="preload" href="/assets/manrope-${x}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}\n<style>\n${css}\n</style>\n${GA}`;
+const head = (l, path, t) => `<link rel="canonical" href="${SITE}${home(l)}${path}">
+${LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${SITE}${home(x)}${path}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${SITE}/${path}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="DMCATrack"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.description)}"><meta property="og:url" content="${SITE}${home(l)}${path}"><meta property="og:image" content="${SITE}/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+${common(l)}`;
+const LANG_WORD = { en: 'Language', uk: 'Мова', ru: 'Язык' };
+const langs = (l, path) => `<select id="lang" class="lang" aria-label="${LANG_WORD[l]}">${LANGS.map(x => `<option value="${x}" lang="${x}" data-href="${home(x)}${path}"${x === l ? ' selected' : ''}>${x === 'uk' ? 'UA' : x.toUpperCase()} · ${NAMES[x]}</option>`).join('')}</select>`;
+const fill = (tpl, v) => tpl.replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
+  const r = k.split('.').reduce((o, p) => o?.[p], v);
+  if (typeof r !== 'string') throw Error('Нема тексту: ' + k);
+  return ['head', 'langs', 'letters', 'steps', 'plans', 'faqs', 'json', 'sections'].includes(k) ? r : esc(r);
+});
+const out = (file, text) => { mkdirSync(new URL('./' + file.replace(/[^/]*$/, ''), import.meta.url), { recursive: true }); writeFileSync(new URL('./' + file, import.meta.url), text) };
+const read = f => readFileSync(new URL('./src/' + f, import.meta.url), 'utf8');
+
+const shape = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' ? shape(v, p + k + '.') : [p + k]);
+for (const l of LANGS) for (const set of [strings, privacy]) if (shape(set[l]).join() !== shape(set.en).join()) throw Error('Різні ключі в перекладі ' + l);
+
+const offer = Object.fromEntries(LANGS.map(l => [l, { text: strings[l].offer.text, href: home(l) }]));
+for (const l of LANGS) {
+  const s = strings[l];
+  out(home(l).slice(1) + 'index.html', fill(read('landing.html'), { ...s, lang: l, home: home(l), head: head(l, '', s), langs: langs(l, ''),
+    letters: s.letters.map(x => `<li><b aria-hidden="true">${x[0]}</b><h3>${esc(x[1])}</h3><p>${esc(x[2])}</p></li>`).join('\n'),
+    steps: s.steps.map(x => `<li><h3>${esc(x[0])}</h3><p class="mut">${esc(x[1])}</p></li>`).join('\n'),
+    plans: s.plans.map(p => `<div class="plan"><h3>${esc(p.name)}</h3><div class="p">${p.price} <small>${s.month}</small></div><ul>${p.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${p.id === 'free' ? `<a class="btn pri" href="/app/?lang=${l}">${esc(p.go)}</a>` : `<button type="button" data-plan="${p.id}">${esc(p.go)}</button>`}</div>`).join('\n'),
+    faqs: s.faqs.map(x => `<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('\n'),
+    json: JSON.stringify({ lang: l, res: s.res, lead: s.lead, offer }).replace(/</g, '\\u003c') }));
+  const p = privacy[l];
+  out(home(l).slice(1) + 'privacy/index.html', fill(read('privacy.html'), { ...p, lang: l, home: home(l), head: head(l, 'privacy/', p), langs: langs(l, 'privacy/'),
+    sections: p.s.map(x => `<section class="stack" style="gap:8px"><h2 style="font-size:22px">${esc(x[0])}</h2><p>${esc(x[1])}</p></section>`).join('\n') }));
+}
+out('app/index.html', fill(read('app.html'), { head: common('en') }));
+out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'privacy/'].flatMap(p => LANGS.map(l => `<url><loc>${SITE}${home(l)}${p}</loc></url>`)).join('\n')}\n</urlset>\n`);
+out('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log('Готово:', LANGS.join(', '));

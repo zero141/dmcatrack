@@ -1,0 +1,9 @@
+# Бекенд живе в окремому приватному репозиторії
+/backend/
+/CLAUDE.md
+/TODO.md
+.env
+.env.*
+.DS_Store
+.idea/
+node_modules/
