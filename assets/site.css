@@ -20,7 +20,7 @@ mark{background:var(--mark);color:inherit;padding:1px 5px;border-radius:3px;box-
 .logo{font-weight:800;font-size:21px;letter-spacing:-.02em;text-decoration:none;min-height:44px;display:flex;align-items:center}.logo span{background:var(--key);color:var(--on-key);padding:0 5px;margin-left:2px;border-radius:4px}
 .top nav{display:flex;gap:20px;flex:1}.top nav a{color:var(--mut);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;white-space:nowrap}.top nav a:hover,.top nav a[aria-current]{color:var(--ink)}.top nav a[aria-current]{box-shadow:inset 0 -3px var(--ink)}
 .lang{width:auto;border-color:var(--line);min-height:44px;font-weight:600}
-@media(max-width:760px){.top{column-gap:8px}.top nav{order:3;flex-basis:100%;overflow-x:auto}.top nav.sec{display:none}.top .sp{flex:1}.top .btn,.top button{padding-inline:12px}.lang{width:72px;padding-inline:10px 2px}.wide{display:none}}
+@media(max-width:760px){.top{column-gap:8px}.top nav{order:3;flex-basis:100%;overflow-x:auto}.top nav.sec{display:none}.top .sp{flex:1}.top .btn,.top button{padding-inline:12px}.lang{width:58px;padding-inline:8px 0}.logo{font-size:19px}.wide{display:none}}
 footer{border-top:1px solid var(--line);padding-block:28px}footer a{min-height:44px;display:inline-flex;align-items:center}
 dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(640px,calc(100% - 24px));padding:24px;max-height:92vh;overflow:auto}dialog::backdrop{background:#0009}
 .links{font-size:14px}.links li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.links small{color:var(--mut);font-size:13px}
