@@ -68,6 +68,12 @@ async function openLogin() {
    <form data-f="login" class="stack" novalidate><label>${T.email}<input name="email" type="email" autocomplete="email" required placeholder="you@mail.com"></label><p class="bad" role="alert" data-err></p><div class="row"><button class="pri">${T.sendLink}</button><button type="button" class="plain" data-a="close">${T.cancel}</button></div></form><p class="mut sm">${T.signNote} <a href="${lang === 'en' ? '/' : `/${lang}/`}privacy/">${T.privacy}</a></p></div>`);
   track('login_open'); try { const o = await api('GET', '/auth/options'); if (o.google && $('gg')) $('gg').hidden = false } catch {}
 }
+const oldLink = x => openDlg(`<div class="stack"><h2 style="font-size:28px">${x.message === 'invalid' ? T.oldH : T.eOff}</h2><p>${x.message === 'invalid' ? T.oldP : ''}</p><div><button class="pri" data-a="${x.message === 'invalid' ? 'login' : 'askEnter'}">${x.message === 'invalid' ? T.sign : T.again}</button></div></div>`);
+// Показуємо, у який акаунт веде посилання: воно могло прийти від сторонньої людини.
+async function askEnter() {
+  openDlg(`<p class="mut">${T.wait}</p>`);
+  try { const { email } = await api('POST', '/auth/peek', { token: loginToken }); openDlg(`<div class="stack"><h2 style="font-size:28px">${T.hiH}</h2><p class="brk"><strong>${esc(email)}</strong></p><p>${T.hiP}</p><div class="row"><button class="pri" data-a="enter">${T.sign}</button><button class="plain" data-a="close">${T.cancel}</button></div></div>`) } catch (x) { oldLink(x) }
+}
 function vAccount() {
   return `<h1>${T.account}</h1><div class="stack" style="max-width:640px;margin-top:20px;gap:24px"><dl class="facts" style="margin:0"><div><dt>${T.email}</dt><dd>${esc(me.email)}</dd></div><div><dt>${T.plan}</dt><dd>${T.plans[me.plan]}</dd></div><div><dt>${T.links}</dt><dd class="num">${links.length} / ${me.limit}</dd></div></dl>
   <p>${T.planP} <a href="${lang === 'en' ? '/' : `/${lang}/`}#pricing">${T.want}</a></p><label class="row" style="font-weight:400"><input type="checkbox" id="alerts" style="width:20px;height:20px;min-height:0"${me.alerts ? ' checked' : ''}> ${T.alerts}</label><div class="row"><button data-a="csv">${T.exp}</button><button data-a="logout">${T.out}</button></div>
@@ -95,7 +101,7 @@ setInterval(() => { const d = due(); if (d.length && !busy.size) check(d) }, 6e4
 
 // Список
 function vLinks() {
-  const move = me && local.length ? `<div class="row help" style="margin-bottom:20px"><p style="flex:1 1 300px"><strong>${fmt(T.moveP, { n: local.length })}</strong></p><button class="pri" data-a="move">${T.move}</button></div>` : '';
+  const move = me && local.length ? `<div class="row help" style="margin-bottom:20px"><p style="flex:1 1 300px"><strong>${fmt(T.moveP, { n: local.length, m: esc(me.email) })}</strong></p><button class="pri" data-a="move">${T.move}</button></div>` : '';
   if (!links.length) return `${move}<div class="empty stack"><h1>${T.emptyH}</h1><p>${T.emptyP}</p>${addForm()}<div><button class="plain" data-a="demo" style="text-decoration:underline">${T.demo}</button></div></div>`;
   const claim = links.filter(l => needs(l) && active(l)), sum = claim.reduce((a, l) => a + l.price, 0), cnt = { all: links.length, act: 0, wait: 0, ok: 0, un: 0 }; links.forEach(l => cnt[tabOf(l)]++);
   const projs = [...new Set(links.map(l => l.proj).filter(Boolean))], real = links.some(l => !l.demo);
@@ -228,7 +234,8 @@ document.addEventListener('click', async e => {
   if (a === 'close') { $('dlg').open ? $('dlg').close() : draw() } else if (a === 'demo') { links = demo(); commit() } else if (a === 'demoOff') { links = links.filter(x => !x.demo); commit() }
   else if (a === 'all') check(links); else if (a === 'csv') csv();
   else if (a === 'login') openLogin()
-  else if (a === 'enter') { b.disabled = true; try { const u = await api('POST', '/auth/verify', { token: loginToken, lang }); $('dlg').close(); track('login_done', { method: 'email' }); enter(u) } catch (x) { openDlg(`<div class="stack"><h2 style="font-size:28px">${x.message === 'invalid' ? T.oldH : T.eOff}</h2><p>${x.message === 'invalid' ? T.oldP : ''}</p><div><button class="pri" data-a="${x.message === 'invalid' ? 'login' : 'enter'}">${x.message === 'invalid' ? T.sign : T.again}</button></div></div>`) } }
+  else if (a === 'enter') { b.disabled = true; try { const u = await api('POST', '/auth/verify', { token: loginToken, lang }); $('dlg').close(); track('login_done', { method: 'email' }); enter(u) } catch (x) { oldLink(x) } }
+  else if (a === 'askEnter') askEnter()
   else if (a === 'move') { b.disabled = true; moveLocal() } else if (a === 'logout') leave('/auth/logout', 'POST')
   // Видалення на сервері не повернути, тому питаємо другим натисканням.
   else if (a === 'delAcc' || (a === 'del' && me && l)) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T.sure; b.classList.add('bad'); return } if (a === 'delAcc') return leave('/me', 'DELETE'); try { await api('DELETE', '/links/' + l.id); links = links.filter(x => x !== l); location.hash = 'links'; draw(); toast(T.deleted) } catch (x) { fail(x) } }
@@ -263,7 +270,7 @@ function route() {
   const h = location.hash;
   if (/^#(login=|login-failed|login-email|signed-in|signin)/.test(h)) history.replaceState(null, '', location.pathname + '#links');
   draw();
-  if (h.startsWith('#login=')) { loginToken = h.slice(7); openDlg(`<div class="stack"><h2 style="font-size:28px">${T.hiH}</h2><p>${T.hiP}</p><div><button class="pri" data-a="enter">${T.sign}</button></div></div>`) }
+  if (h.startsWith('#login=')) { loginToken = h.slice(7); askEnter() }
   else if (h === '#signed-in') { track('login_done', { method: 'google' }); enter() }
   else if (h === '#login-failed') toast(T.eLogin);
   else if (h === '#login-email') { openLogin(); document.querySelector('#dlg [data-err]').textContent = T.eGmail }
