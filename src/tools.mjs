@@ -1,16 +1,28 @@
+import { guides } from './guides.mjs';
+
+// Спільні написи сторінок-інструментів і гайдів.
+export const ui = {
+  en: { on: 'On this page', tool: 'Free SEO tool', guide: 'Guest post guide', cta: 'Save the page and your seller’s guarantee in DMCATrack. Compare the first and latest checks whenever you like. Sign in for monthly checks and email alerts about confirmed problems.', ctaGo: 'Track a paid link for free', my: 'My links', sign: 'Sign in', ex: 'Example', crumbs: 'Breadcrumb', more: 'More resources', home: 'Paid backlink tracker', privacy: 'Privacy' },
+  uk: { on: 'На цій сторінці', tool: 'Безкоштовний інструмент', guide: 'Гайд', cta: 'Збережи сторінку й гарантію продавця в DMCATrack. Порівнюй першу й останню перевірки, коли захочеш. Увійди, щоб отримувати щомісячні перевірки та листи про підтверджені проблеми.', ctaGo: 'Стежити за посиланням безкоштовно', my: 'Мої посилання', sign: 'Увійти', ex: 'Приклад', crumbs: 'Шлях', more: 'Ще корисне', home: 'Трекер куплених посилань', privacy: 'Приватність' },
+  ru: { on: 'На этой странице', tool: 'Бесплатный инструмент', guide: 'Гайд', cta: 'Сохрани страницу и гарантию продавца в DMCATrack. Сравнивай первую и последнюю проверки, когда захочешь. Войди, чтобы получать ежемесячные проверки и письма о подтверждённых проблемах.', ctaGo: 'Следить за ссылкой бесплатно', my: 'Мои ссылки', sign: 'Войти', ex: 'Пример', crumbs: 'Путь', more: 'Ещё полезное', home: 'Трекер купленных ссылок', privacy: 'Приватность' },
+};
+
 // Editorial HTML stays local to this file. Each heading and its jump link share an ID.
 const esc = value => String(value).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const resource = ({ sections, ...page }) => {
+const resource = ({ sections, lang = 'en', ...page }) => {
+  const w = ui[lang];
   const contents = sections.map(([id, label]) => `<li><a href="#${esc(id)}">${esc(label)}</a></li>`).join('\n');
   const chapters = sections.map(([id, , title, text]) =>
     `<section aria-labelledby="${esc(id)}"><h2 id="${esc(id)}" tabindex="-1">${esc(title)}</h2>${text}</section>`).join('\n');
   return {
+    jump: ['#email-template', 'Go to the email template ↓'],
+    kind: page.tool ? w.tool : w.guide,
     ...page,
-    kind: page.tool ? 'Free SEO tool' : 'Guest post guide',
-    body: `<nav class="contents" aria-label="On this page"><strong>On this page</strong><ol>${contents}</ol></nav>
+    lang,
+    body: `<nav class="contents" aria-label="${w.on}"><strong>${w.on}</strong><ol>${contents}</ol></nav>
     <article class="copy" aria-labelledby="resource-title">${chapters}
-      <aside class="cta"><h2>${esc(page.ctaH)}</h2><p>Save the page and your seller’s guarantee in DMCATrack. Compare the first and latest checks whenever you like. Sign in for monthly checks and email alerts about confirmed problems.</p>
-      <a class="btn" href="/app/?lang=en">Track a paid link for free <span aria-hidden="true">→</span></a></aside>
+      <aside class="cta"><h2>${esc(page.ctaH)}</h2><p>${w.cta}</p>
+      <a class="btn" href="/app/?lang=${lang}">${w.ctaGo} <span aria-hidden="true">→</span></a></aside>
     </article>`,
   };
 };
@@ -170,4 +182,5 @@ Thank you,
     ],
     script: `<script type="module">import{track}from'/assets/core.js';const t=document.getElementById('tpl'),d=document.getElementById('cpd');t.oninput=()=>{d.textContent=''};document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(t.value);d.textContent='Copied. Paste it into your email app.';track('template_copied')}catch{t.focus();t.select();d.textContent='Text selected. Use your device’s Copy command.'}}</script>`,
   },
+  ...guides,
 ].map(resource);
