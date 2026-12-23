@@ -204,25 +204,28 @@ ru: {
 },
 };
 export const privacy = {
-en: { back: 'Back to DMCATrack', title: 'Privacy: what we store and why | DMCATrack', description: 'What DMCATrack stores, why and for how long.', h1: 'Privacy', upd: 'Updated 22 December 2026', s: [
+en: { back: 'Back to DMCATrack', title: 'Privacy: what we store and why | DMCATrack', description: 'What DMCATrack stores, why and for how long.', h1: 'Privacy', upd: 'Updated 23 December 2026', s: [
   ['Pages you check', 'We send the page address and your domain to our server, open the page and return the result. A quick check is not saved on the server.'],
   ['Your link list', 'Without an account, links, prices, sellers and results are stored only in your browser. Clear the site data to delete them. If you sign in, we store them on our server, together with up to two compressed copies of each page as evidence, for as long as the account exists.'],
-  ['Your account', 'We store your email, or your Google account ID and email if you use Google, and the language. There is no password. A cookie keeps you signed in for 30 days. “Delete account” removes the account, links and copies at once.'],
-  ['Your IP address', 'The server keeps a hash of it for about a minute to limit the number of checks.'],
+  ['Your account', 'We store your email, or your Google account ID and email if you use Google, and the language. There is no password. A cookie keeps you signed in for 30 days. “Delete account” removes the account, links and page copies from the live service at once.'],
+  ['Backups', 'Once a day we make an encrypted copy of accounts and saved links in private storage at GitHub, so a failure does not wipe your data. Each copy is deleted after 30 days, so deleted data leaves the backups within 30 days too.'],
+  ['Your IP address', 'The server keeps a hash of it for up to two days to limit the number of checks.'],
   ['Email', 'If you leave an email, it goes to us through Formspree together with the plan and language you chose. We use it only to tell you that the plan is open. If you have an account, we email you sign-in links and confirmed problems; you can turn the second kind off. Emails are sent through Resend.'],
   ['Analytics', 'Google Analytics counts visits and button presses. It sets cookies. We do not send it the addresses you check. A content blocker turns it off and the site keeps working.']] },
-uk: { back: 'Назад до DMCATrack', title: 'Приватність: що ми зберігаємо | DMCATrack', description: 'Що зберігає DMCATrack, навіщо і скільки.', h1: 'Приватність', upd: 'Оновлено 22 грудня 2026', s: [
+uk: { back: 'Назад до DMCATrack', title: 'Приватність: що ми зберігаємо | DMCATrack', description: 'Що зберігає DMCATrack, навіщо і скільки.', h1: 'Приватність', upd: 'Оновлено 23 грудня 2026', s: [
   ['Сторінки, які ти перевіряєш', 'Ми надсилаємо адресу сторінки й твій домен на наш сервер. Він відкриває сторінку й повертає результат. Швидку перевірку сервер не зберігає.'],
   ['Твій список посилань', 'Без акаунта посилання, ціни, продавці й результати зберігаються лише у твоєму браузері. Щоб їх видалити, очисти дані сайту. Якщо ти ввійшов, ми зберігаємо їх на сервері разом із не більш як двома стиснутими копіями кожної сторінки для доказу, доки існує акаунт.'],
-  ['Твій акаунт', 'Зберігаємо пошту, а для входу через Google ще й номер акаунта Google, і мову. Пароля нема. Сеанс входу зберігається у файлі cookie 30 днів. «Видалити акаунт» одразу стирає акаунт, посилання й копії.'],
-  ['IP-адреса', 'Сервер близько хвилини тримає її хеш, щоб обмежити кількість перевірок.'],
+  ['Твій акаунт', 'Зберігаємо пошту, а для входу через Google ще й номер акаунта Google, і мову. Пароля нема. Сеанс входу зберігається у файлі cookie 30 днів. «Видалити акаунт» одразу стирає акаунт, посилання й копії сторінок із самого сервісу.'],
+  ['Резервні копії', 'Раз на добу ми робимо зашифровану копію акаунтів і збережених посилань у приватному сховищі GitHub, щоб збій не знищив твої дані. Кожна копія видаляється через 30 днів, тож за цей час видалені дані зникають і з копій.'],
+  ['IP-адреса', 'Сервер до двох днів тримає її хеш, щоб обмежити кількість перевірок.'],
   ['Пошта', 'Якщо ти залишиш пошту, ми отримаємо її через Formspree разом з обраним планом і мовою. Вона потрібна лише для того, щоб написати про відкриття плану. Якщо в тебе є акаунт, ми надсилаємо посилання для входу й листи про підтверджені проблеми, сповіщення про проблеми можна вимкнути. Листи йдуть через Resend.'],
   ['Аналітика', 'Google Analytics рахує візити й натискання кнопок і ставить cookie. Адреси, які ти перевіряєш, туди не передаємо. Блокувальник її вимикає, сайт працює далі.']] },
-ru: { back: 'Назад к DMCATrack', title: 'Приватность: что мы храним | DMCATrack', description: 'Что хранит DMCATrack, зачем и сколько.', h1: 'Приватность', upd: 'Обновлено 22 декабря 2026', s: [
+ru: { back: 'Назад к DMCATrack', title: 'Приватность: что мы храним | DMCATrack', description: 'Что хранит DMCATrack, зачем и сколько.', h1: 'Приватность', upd: 'Обновлено 23 декабря 2026', s: [
   ['Страницы, которые ты проверяешь', 'Адрес страницы и твой домен уходят на наш сервер, он открывает страницу и возвращает результат. Быструю проверку сервер не сохраняет.'],
   ['Твой список ссылок', 'Без аккаунта ссылки, цены, продавцы и результаты лежат только в твоём браузере. Чтобы их удалить, очисти данные сайта. Если ты вошёл, мы храним их на сервере вместе с не более чем двумя сжатыми копиями каждой страницы для доказательства, пока существует аккаунт.'],
-  ['Твой аккаунт', 'Храним почту, а для входа через Google ещё и номер аккаунта Google, и язык. Пароля нет. Сеанс входа сохраняется в файле cookie 30 дней. «Удалить аккаунт» сразу стирает аккаунт, ссылки и копии.'],
-  ['IP-адрес', 'Сервер около минуты держит его хеш, чтобы ограничить количество проверок.'],
+  ['Твой аккаунт', 'Храним почту, а для входа через Google ещё и номер аккаунта Google, и язык. Пароля нет. Сеанс входа сохраняется в файле cookie 30 дней. «Удалить аккаунт» сразу стирает аккаунт, ссылки и копии страниц из самого сервиса.'],
+  ['Резервные копии', 'Раз в сутки мы делаем зашифрованную копию аккаунтов и сохранённых ссылок в приватном хранилище GitHub, чтобы сбой не уничтожил твои данные. Каждая копия удаляется через 30 дней, поэтому за это время удалённые данные исчезают и из копий.'],
+  ['IP-адрес', 'Сервер до двух дней держит его хеш, чтобы ограничить количество проверок.'],
   ['Почта', 'Если ты оставишь почту, мы получим её через Formspree вместе с выбранным планом и языком. Она нужна только для того, чтобы написать об открытии плана. Если у тебя есть аккаунт, мы присылаем ссылки для входа и письма о подтверждённых проблемах, уведомления о проблемах можно отключить. Письма идут через Resend.'],
   ['Аналитика', 'Google Analytics считает визиты и нажатия кнопок и ставит cookie. Адреса, которые ты проверяешь, туда не передаём. Блокировщик её отключает, сайт работает дальше.']] },
 };
